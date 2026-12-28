@@ -23,6 +23,11 @@ header{display:flex;justify-content:space-between;align-items:center;gap:14px;fl
 .pill.ok{color:var(--green);border-color:#285f4a}.pill.bad{color:var(--red);border-color:#6b2d3c}
 button{font:inherit;font-weight:700;border:1px solid var(--line);border-radius:14px;padding:8px 14px;cursor:pointer;color:#fff;background:#1a1033}
 button:hover{border-color:var(--cyan)}
+#tuneBtns button{padding:6px 12px;border-radius:12px;font-size:14px}
+#tuneBtns button.active{border-color:var(--cyan);background:#12243b;color:#aef;box-shadow:0 0 14px #2ff3e055}
+#tuneBtns button:disabled{opacity:.4;cursor:not-allowed}
+#logOut{margin-top:10px;max-height:300px;overflow:auto;background:#09061a;border:1px solid var(--line);border-radius:12px;padding:12px;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;color:#bfe9ff;white-space:pre-wrap;word-break:break-word}
+#logState.ok{color:var(--green)}#logState.off{color:var(--muted)}
 .hero{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;margin-top:22px}
 .card{background:linear-gradient(150deg,#190e33ee,#0d0820ee);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;box-shadow:0 14px 40px #0007;position:relative;overflow:hidden}
 .card.glow-p{box-shadow:0 0 0 1px #ff3fa422,0 14px 40px #0007,inset 0 0 60px #ff3fa411}
@@ -127,6 +132,16 @@ button.sm{padding:6px 12px;font-size:13px}
     <p class="hint">Upplåsning sker automatiskt. App-firmware startar om minern. Fel fil kan kräva återställning via <code>/recovery</code>.</p>
     <div class="row" style="margin-top:14px"><button type="submit">Spara på minern</button><button type="button" id="btnRestart">Starta om</button><span class="hint" id="cfgMsg"></span></div>
   </form>
+  <div id="logCard" style="margin-top:16px">
+    <div class="row" style="justify-content:space-between;align-items:center;gap:8px">
+      <div class="label">Live-logg <span id="logState" class="hint">· ansluter…</span></div>
+      <div class="row" style="gap:6px">
+        <button type="button" id="logPause">Pausa</button>
+        <button type="button" id="logClear">Rensa</button>
+      </div>
+    </div>
+    <pre id="logOut"></pre>
+  </div>
   <dl class="list" id="cfg"></dl>
 </section>
 
@@ -171,6 +186,13 @@ button.sm{padding:6px 12px;font-size:13px}
   <div class="card"><div class="label">Fläktar</div><div class="val" id="fan">—</div><div class="meter"><i id="mFan"></i></div><div class="hint" id="fanMode">—</div></div>
   <div class="card"><div class="label">Frekvens</div><div class="val" id="freq">—</div><div class="hint">Tillverkarens rek. 600 MHz</div></div>
   <div class="card"><div class="label">Kärnspänning</div><div class="val" id="vcore">—</div><div class="hint" id="vcoreSet">—</div></div>
+  <div class="card" id="tuneCard"><div class="label">Prestandaläge</div><div class="val" id="tuneNow" style="font-size:20px">—</div>
+    <div id="tuneBtns" class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap">
+      <button type="button" data-f="550" data-v="1200">Eco</button>
+      <button type="button" data-f="600" data-v="1250">Rek.</button>
+      <button type="button" data-f="625" data-v="1250">Boost</button>
+    </div>
+    <div class="hint" id="tuneHint">Säkra lägen · minern startar om för att tillämpa</div></div>
   <div class="card"><div class="label">System</div><div class="val" id="ver" style="font-size:22px">—</div><div class="hint" id="sys">—</div></div>
   <div class="card"><div class="label">Solo-odds · tid till block</div><div class="val" id="odds" style="font-size:22px">—</div><div class="hint" id="oddsNote">Lotto: varje block ger hela belöningen.</div></div>
 </section>
@@ -274,6 +296,9 @@ function render(d){
   setVal("freq", num(d.frequency) == null ? "—" : f(num(d.frequency),0), "MHz");
   setVal("vcore", num(d.coreVoltageActual) == null ? "—" : f(num(d.coreVoltageActual),0), "mV");
   $("vcoreSet").textContent = d.coreVoltage != null ? `Inställt ${d.coreVoltage} mV` : "—";
+  const cf = num(d.frequency), cv = num(d.coreVoltage);
+  $("tuneNow").textContent = (cf != null && cv != null) ? `${cf} MHz · ${cv} mV` : "—";
+  document.querySelectorAll("#tuneBtns button").forEach(b => b.classList.toggle("active", +b.dataset.f === cf && +b.dataset.v === cv));
 
   $("ver").textContent = `${d.minerModel ?? "BG02"} · ${d.version ?? "—"}`;
   if (d.neonosVendorPartition !== undefined)
@@ -407,8 +432,8 @@ async function saveCfg(ev){
     body.fallbackStratumPort = num("fallbackStratumPort", 1, 65535);
     const freq = e.freqSel.value === "custom" ? parseInt(e.freqCustom.value, 10) : parseInt(e.freqSel.value, 10);
     const volt = e.voltSel.value === "custom" ? parseInt(e.voltCustom.value, 10) : parseInt(e.voltSel.value, 10);
-    if (!Number.isFinite(freq) || freq < 400 || freq > 800) throw new Error("Frekvens måste vara 400–800 MHz");
-    if (!Number.isFinite(volt) || volt < 1000 || volt > 1350) throw new Error("Spänning måste vara 1000–1350 mV");
+    if (!Number.isFinite(freq) || freq < 500 || freq > 650) throw new Error("Frekvens måste vara 500–650 MHz (säker gräns)");
+    if (!Number.isFinite(volt) || volt < 1150 || volt > 1300) throw new Error("Spänning måste vara 1150–1300 mV (säker gräns)");
     body.frequency = freq;
     body.coreVoltage = volt;
     body.autofanspeed = e.autofanspeed.checked ? 1 : 0;
@@ -418,16 +443,37 @@ async function saveCfg(ev){
     if (e.wifiPass.value) body.wifiPass = e.wifiPass.value;
     const r = await fetch("/api/system", { method:"PATCH", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body) });
     if (!r.ok) throw new Error("HTTP " + r.status);
-    $("cfgMsg").textContent = "Sparat. Pool- och WiFi-ändringar gäller efter omstart.";
     e.wifiPass.value = "";
+    $("cfgMsg").textContent = "Sparat.";
+    // Frekvens, spänning, pool, WiFi och auto-fläkt läses av minern vid uppstart,
+    // så de börjar gälla först efter en omstart. Erbjud att tillämpa direkt.
+    if (confirm("Sparat på minern.\n\nFrekvens, spänning, pool och WiFi börjar gälla efter en omstart.\nStarta om minern nu så dina inställningar tillämpas?")) {
+      await doRestart();
+    } else {
+      $("cfgMsg").textContent = "Sparat — tryck 'Starta om' när du vill att ändringarna ska börja gälla.";
+    }
   } catch (err) { $("cfgMsg").textContent = "Fel: " + err.message; }
+}
+async function applyPreset(f, v){
+  if (!ON_DEVICE){ $("tuneHint").textContent = "Öppna sidan från minern för att byta läge."; return; }
+  if (!confirm(`Byt prestandaläge till ${f} MHz / ${v} mV?\n\nMinern startar om för att tillämpa. Dess egna temperaturskydd (strypning vid 90 °C chip / 95 °C VR) är alltid aktivt oavsett läge.`)) return;
+  try {
+    const r = await fetch("/api/system", { method:"PATCH", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ frequency:f, coreVoltage:v }) });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    $("tuneHint").textContent = "Sparat – startar om…";
+    await doRestart();
+  } catch (e) { $("tuneHint").textContent = "Fel: " + e.message; }
+}
+async function doRestart(){
+  try { await fetch(`http://${IP}/api/system/restart`, { method:"POST" }); $("cfgMsg").textContent = "Startar om… dina inställningar tillämpas nu. Ladda om sidan om ~20 s."; }
+  catch { $("cfgMsg").textContent = "Startar om… ladda om sidan om ~20 s."; }
 }
 async function restart(){
   if (!confirm("Starta om minern nu?")) return;
-  try { await fetch(`http://${IP}/api/system/restart`, { method:"POST" }); $("cfgMsg").textContent = "Startar om…"; } catch { $("cfgMsg").textContent = "Startar om…"; }
+  await doRestart();
 }
 
-const FREQS = [490,525,550,575,600,625,650,675,700], VOLTS = [1100,1150,1200,1250,1300,1350];
+const FREQS = [500,525,550,575,600,625,650], VOLTS = [1150,1200,1250,1300];
 const POOLS = [
   { name: "— välj coin / pool —", url: "", port: "" },
   { name: "BTC · Public Pool (solo, 0% avgift)", url: "public-pool.io", port: 21496 },
@@ -459,9 +505,9 @@ function setPerf(freq, volt){
   else { vs.value = "custom"; $("voltCustom").style.display = ""; $("voltCustom").value = volt; }
 }
 function resetDefaults(){
-  setPerf(490, 1200);
+  setPerf(600, 1250);
   F().elements.autofanspeed.checked = true;
-  $("cfgMsg").textContent = "Standardvärden ifyllda (490 MHz / 1200 mV). Tryck 'Spara på minern' för att tillämpa.";
+  $("cfgMsg").textContent = "Rekommenderat läge ifyllt (600 MHz / 1250 mV). Tryck 'Spara på minern' för att tillämpa.";
 }
 async function unlockUpdate(){
   try { await fetch(`http://${IP}/api/system/up?t=10000000000&h=a35c10236a94a11a5f161f8081e5bf92`, { cache:"no-store" }); } catch {}
@@ -526,6 +572,11 @@ loadDifficulty();
 
 $("ip").value = IP; $("interval").value = String(INTERVAL);
 $("btnSettings").onclick = () => $("settings").classList.toggle("open");
+document.querySelectorAll("#tuneBtns button").forEach(b => {
+  b.onclick = () => applyPreset(parseInt(b.dataset.f, 10), parseInt(b.dataset.v, 10));
+  if (!ON_DEVICE) b.disabled = true;
+});
+if (!ON_DEVICE) $("tuneHint").textContent = "Öppna sidan från minern för att byta läge.";
 $("aggUrl").value = store.get("agg", "");
 $("btnAgg").onclick = () => { store.set("agg", $("aggUrl").value.trim()); $("btnAgg").textContent = "Sparat ✓"; setTimeout(() => $("btnAgg").textContent = "Spara", 1500); pollMiners(); };
 $("btnSave").onclick = () => {
@@ -533,8 +584,35 @@ $("btnSave").onclick = () => {
   if (!/^[a-z0-9.\-]+(:\d+)?$/i.test(v)) { alert("Ogiltig IP-adress"); return; }
   IP = v; INTERVAL = Number($("interval").value);
   store.set("ip", IP); store.set("interval", String(INTERVAL));
-  hist.length = 0; peak = 0; start();
+  hist.length = 0; peak = 0; start(); logConnect();
 };
+// --- Live-logg via WebSocket (/api/ws) ---
+let logWS = null, logPaused = false, logLines = [], logRetry = null;
+function logConnect(){
+  if (logWS) { try { logWS.close(); } catch(e){} }
+  const st = $("logState");
+  st.className = "hint"; st.textContent = "· ansluter…";
+  let ws;
+  try { ws = new WebSocket(`ws://${IP}/api/ws`); } catch(e){ st.className = "hint off"; st.textContent = "· kunde inte ansluta"; return; }
+  logWS = ws;
+  ws.onopen = () => { st.className = "hint ok"; st.textContent = "· ansluten"; };
+  ws.onmessage = (ev) => {
+    if (logPaused) return;
+    const text = ("" + ev.data).replace(/\u001b\[[0-9;]*m/g, "");   // ta bort ANSI-färgkoder
+    for (const line of text.split("\n")) if (line.trim() !== "") logLines.push(line);
+    if (logLines.length > 400) logLines = logLines.slice(-400);
+    const el = $("logOut");
+    const atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 40;
+    el.textContent = logLines.join("\n");
+    if (atBottom) el.scrollTop = el.scrollHeight;
+  };
+  ws.onclose = () => { st.className = "hint off"; st.textContent = "· frånkopplad – återansluter…"; clearTimeout(logRetry); logRetry = setTimeout(logConnect, 3000); };
+  ws.onerror = () => { try { ws.close(); } catch(e){} };
+}
+$("logPause").onclick = () => { logPaused = !logPaused; $("logPause").textContent = logPaused ? "Återuppta" : "Pausa"; };
+$("logClear").onclick = () => { logLines = []; $("logOut").textContent = ""; };
+logConnect();
+
 start();
 </script>
 </body>

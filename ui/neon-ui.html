@@ -67,6 +67,13 @@ footer{color:var(--muted);font-size:12px;margin-top:22px;text-align:center;lette
 .tag.run{border-color:var(--pink);color:var(--pink)}
 button.sm{padding:6px 12px;font-size:13px}
 @media(max-width:780px){.updGrid{grid-template-columns:1fr}}
+#minersTable{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}
+#minersTable th{text-align:left;color:var(--muted);font-weight:600;padding:7px 8px;border-bottom:1px solid #2a1a4a;font-size:11px;letter-spacing:1px;text-transform:uppercase}
+#minersTable td{padding:10px 8px;border-bottom:1px solid #2a1a4a}
+#minersTable td.ip{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:var(--muted)}
+#minersTable .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle;box-shadow:0 0 8px currentColor}
+#farmTotal{background:linear-gradient(90deg,var(--cyan),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+@media(max-width:620px){#minersTable .hideSm{display:none}}
 </style>
 </head>
 <body>
@@ -164,6 +171,16 @@ button.sm{padding:6px 12px;font-size:13px}
   <div class="card"><div class="label">Frekvens</div><div class="val" id="freq">—</div><div class="hint">Tillverkarens rek. 600 MHz</div></div>
   <div class="card"><div class="label">Kärnspänning</div><div class="val" id="vcore">—</div><div class="hint" id="vcoreSet">—</div></div>
   <div class="card"><div class="label">System</div><div class="val" id="ver" style="font-size:22px">—</div><div class="hint" id="sys">—</div></div>
+  <div class="card"><div class="label">Solo-odds · tid till block</div><div class="val" id="odds" style="font-size:22px">—</div><div class="hint" id="oddsNote">Lotto: varje block ger hela belöningen.</div></div>
+</section>
+
+<section class="card panel" id="minersCard">
+  <div class="label">Alla minrar · total <b id="farmTotal">—</b></div>
+  <table id="minersTable">
+    <thead><tr><th>Miner</th><th class="ip hideSm">IP</th><th>Hashrate</th><th>Temp</th><th>Avvisade</th><th>Status</th></tr></thead>
+    <tbody id="minersBody"></tbody>
+  </table>
+  <div class="hint" style="margin-top:8px">Visar BG02 + dina fyra Bitaxe på nätverket. Offline = enheten svarar inte just nu.</div>
 </section>
 
 <section class="card panel">
@@ -187,6 +204,7 @@ let INTERVAL = Number(store.get("interval", "5000"));
 let timer = null, fails = 0;
 let lastUptime = null, lastSessBest = null;
 const hist = []; const HIST_MAX = 720; let peak = 0;
+let lastLatency = null, lastData = null, netDiff = null;
 
 const num = v => Number.isFinite(Number(v)) ? Number(v) : null;
 const f = (v, d=1) => v == null ? "—" : v.toFixed(d);
@@ -229,8 +247,10 @@ function render(d){
   $("bestPrev").textContent = store.get("lastSessionBest", "—") || "—";
   $("up").textContent = d.uptimeSeconds != null ? dur(d.uptimeSeconds) : "—";
   const acc = num(d.sharesAccepted) ?? 0, rej = num(d.sharesRejected) ?? 0;
+  const rejR = acc + rej ? rej/(acc+rej)*100 : 0;
   $("acc").textContent = acc.toLocaleString("sv-SE"); $("rej").textContent = rej.toLocaleString("sv-SE");
-  $("rejPct").textContent = acc + rej ? f(rej/(acc+rej)*100,2) + " % avvisade" : "—";
+  $("rejPct").textContent = acc + rej ? f(rejR,2) + " % avvisade" : "—";
+  $("rejPct").className = acc + rej ? (rejR >= 5 ? "hot" : rejR >= 2 ? "warn" : "ok") : "";
 
   const det = num(d.asicDetected) ?? 0, cnt = num(d.asicCount) ?? 0;
   $("chips").innerHTML = Array.from({length: Math.max(cnt, det, 1)}, (_, i) => `<span class="${i < det ? "on" : ""}">${i+1}</span>`).join("");
@@ -262,7 +282,12 @@ function render(d){
   const fb = !!d.isUsingFallbackStratum;
   $("pool").textContent = `● ${fb ? "Reservpool" : "Primär pool"} · ${d[fb ? "fallbackStratumURL" : "stratumURL"] ?? "—"}`;
   $("pool").className = "pill " + (fb ? "bad" : "ok");
+  const health = fb ? "<span class='warn'>på reservpool</span>"
+    : rejR >= 5 ? `<span class='hot'>hög avvisning (${f(rejR,1)} %)</span>`
+    : rejR >= 2 ? `<span class='warn'>förhöjd avvisning (${f(rejR,1)} %)</span>`
+    : "<span class='ok'>frisk</span>";
   $("poolInfo").innerHTML = `
+    <dt>Hälsa</dt><dd>${health}${lastLatency != null ? ` · svarstid ${lastLatency} ms` : ""}</dd>
     <dt>Primär</dt><dd>${esc(d.stratumURL)}:${esc(d.stratumPort)} ${fb ? "" : "<span class='ok'>← aktiv</span>"}</dd>
     <dt>Arbetare</dt><dd>${esc(maskUser(d.stratumUser))}</dd>
     <dt>Reserv</dt><dd>${esc(d.fallbackStratumURL)}:${esc(d.fallbackStratumPort)} ${fb ? "<span class='warn'>← aktiv</span>" : ""}</dd>
@@ -277,16 +302,21 @@ function render(d){
     <dt>OTA-uppdatering</dt><dd>${d.allowUpdate ? "tillåten" : "spärrad av tillverkaren"}</dd>`;
 
   $("updated").textContent = "Uppdaterad " + new Date().toLocaleTimeString("sv-SE");
+  lastData = d; updateOdds();
+  if (!render._lastSave || Date.now() - render._lastSave > 20000){ render._lastSave = Date.now();
+    try { store.set("hist_" + IP, JSON.stringify(hist.slice(-HIST_MAX))); } catch {} }
 }
 
 async function poll(){
   const ctrl = new AbortController(); const to = setTimeout(() => ctrl.abort(), 4000);
+  const t0 = performance.now();
   try {
     const r = await fetch(`http://${IP}/api/system/info`, { cache: "no-store", signal: ctrl.signal });
     if (!r.ok) throw new Error("HTTP " + r.status);
     const d = await r.json();
+    lastLatency = Math.round(performance.now() - t0);
     render(d); fails = 0; showSafe(d); if (ON_DEVICE) fillForm(d);
-    $("conn").textContent = "● Ansluten · " + IP; $("conn").className = "pill ok";
+    $("conn").textContent = "● Ansluten · " + IP + " · " + lastLatency + " ms"; $("conn").className = "pill ok";
     $("err").classList.remove("show");
   } catch (e) {
     fails++;
@@ -298,7 +328,46 @@ async function poll(){
     }
   } finally { clearTimeout(to); }
 }
-function start(){ clearInterval(timer); poll(); timer = setInterval(poll, INTERVAL); }
+const MINERS = [
+  { name: "BG02 · NeonOS", ip: "192.168.0.5" },
+  { name: "Bitaxe 1", ip: "192.168.0.4" },
+  { name: "Bitaxe 2", ip: "192.168.0.54" },
+  { name: "Bitaxe 3", ip: "192.168.0.122" },
+  { name: "Bitaxe 4", ip: "192.168.0.252" }
+];
+async function fetchMiner(m){
+  const ctrl = new AbortController(); const to = setTimeout(() => ctrl.abort(), 3500);
+  try {
+    const r = await fetch(`http://${m.ip}/api/system/info`, { cache:"no-store", signal: ctrl.signal });
+    clearTimeout(to);
+    if (!r.ok) return { m, ok:false };
+    return { m, ok:true, d: await r.json() };
+  } catch { clearTimeout(to); return { m, ok:false }; }
+}
+async function pollMiners(){
+  const res = await Promise.all(MINERS.map(fetchMiner));
+  let total = 0, any = false;
+  $("minersBody").innerHTML = res.map(x => {
+    if (!x.ok) return `<tr><td>${esc(x.m.name)}</td><td class="ip hideSm">${esc(x.m.ip)}</td><td>—</td><td>—</td><td>—</td><td><span class="dot" style="color:var(--red)"></span>offline</td></tr>`;
+    const d = x.d; any = true;
+    const th = num(d.hashRate) != null ? num(d.hashRate)/1000 : null; if (th) total += th;
+    const t = num(d.temp), vt = num(d.vrTemp);
+    const tc = tempClass(t, 65, 70);
+    const acc = num(d.sharesAccepted) ?? 0, rej = num(d.sharesRejected) ?? 0;
+    const rr = acc + rej ? rej/(acc+rej)*100 : 0;
+    const rcls = rr >= 5 ? "hot" : rr >= 2 ? "warn" : "ok";
+    return `<tr>
+      <td>${esc(d.hostname || x.m.name)}</td>
+      <td class="ip hideSm">${esc(x.m.ip)}</td>
+      <td><b>${th != null ? f(th,2) : "—"}</b> TH/s</td>
+      <td class="${tc}">${t != null ? f(t,0) + " °C" : "—"}${vt != null ? ` · VR ${f(vt,0)}` : ""}</td>
+      <td class="${rcls}">${acc + rej ? f(rr,1) + " %" : "—"}</td>
+      <td><span class="dot" style="color:var(--green)"></span>online</td>
+    </tr>`;
+  }).join("");
+  $("farmTotal").textContent = any ? f(total,2) + " TH/s" : "—";
+}
+function start(){ clearInterval(timer); poll(); pollMiners(); timer = setInterval(() => { poll(); pollMiners(); }, INTERVAL); }
 
 let formFilled = false;
 const F = () => $("cfgForm");
@@ -411,6 +480,37 @@ if (ON_DEVICE) {
 } else { F().style.display = "none"; }
 
 /* (tidigare NeonOS-firmware-partitionspanel borttagen – ersatt av enkel firmware-uppladdning ovan) */
+
+function fmtDur(s){
+  if (!isFinite(s) || s <= 0) return "—";
+  const yr = s/31557600;
+  if (yr >= 1e6) return Math.round(yr/1e6) + " milj. år";
+  if (yr >= 1000) return Math.round(yr).toLocaleString("sv-SE") + " år";
+  if (yr >= 1) return yr.toFixed(1) + " år";
+  const d = s/86400; if (d >= 1) return Math.round(d) + " dygn";
+  return Math.round(s/3600) + " h";
+}
+function updateOdds(){
+  if (netDiff == null) return;
+  const hps = lastData && num(lastData.avgHashRate) ? num(lastData.avgHashRate)*1e9
+            : lastData && num(lastData.hashRate) ? num(lastData.hashRate)*1e9 : 0;
+  if (!hps){ $("odds").textContent = "—"; return; }
+  $("odds").textContent = fmtDur(netDiff * 4294967296 / hps);
+  $("oddsNote").textContent = `vid ${f(hps/1e12,2)} TH/s · nätverk ${(netDiff/1e12).toFixed(0)} T · lotto`;
+}
+async function loadDifficulty(){
+  try {
+    const r = await fetch("https://mempool.space/api/blocks", { cache:"no-store" });
+    if (r.ok){ const b = await r.json(); if (Array.isArray(b) && b[0] && b[0].difficulty){ netDiff = b[0].difficulty; updateOdds(); return; } }
+  } catch {}
+  $("oddsNote").textContent = "kräver internet för nätverkssvårigheten";
+}
+try {
+  const saved = JSON.parse(store.get("hist_" + IP, "[]")); const cut = Date.now() - 7200000;
+  for (const p of saved) if (p && p.t > cut && Number.isFinite(p.v)) hist.push(p);
+  if (hist.length) peak = Math.max(...hist.map(p => p.v));
+} catch {}
+loadDifficulty();
 
 $("ip").value = IP; $("interval").value = String(INTERVAL);
 $("btnSettings").onclick = () => $("settings").classList.toggle("open");

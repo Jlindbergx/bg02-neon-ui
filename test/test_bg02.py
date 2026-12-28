@@ -1,6 +1,6 @@
 """Provar sidan och skripten mot en låtsasminer på 127.0.0.1. Kontaktar aldrig en riktig miner.
-Kräver Python 3, playwright med Chromium, bash och curl. Kör: python3 test/test_bg02.py"""
-import http.server,json,os,pathlib,subprocess,sys,tempfile,threading,time
+Kräver Python 3, playwright med Chromium, Node, bash och curl. Kör: python3 test/test_bg02.py"""
+import http.server,json,os,pathlib,subprocess,sys,tempfile,threading,time,urllib.request
 from playwright.sync_api import sync_playwright
 R=pathlib.Path(__file__).resolve().parent.parent;fel=0;antal=0
 def ok(t,v,x=''):
@@ -61,6 +61,24 @@ with tempfile.TemporaryDirectory() as T:
     (T/'wwwroot').mkdir();(T/'wwwroot/eget').write_text('x')
     k,u=sh('build/build-www.sh',R/'ui/neon-ui.html',T/'ut.bin',gen,cwd=T);ok('bygget rör inte en befintlig mapp wwwroot',k==0 and (T/'wwwroot/eget').exists(),(k,u))
     os.environ['KORT']='1';k,u=sh('build/build-www.sh',R/'ui/neon-ui.html',T/'ut.bin',gen,cwd=T);ok('bygget: fel storlek ger felkod',k!=0,(k,u))
+    # samlaren: alla minrar byts mot en låtsasminer på 127.0.0.1, så att inget annat kontaktas
+    class S(http.server.BaseHTTPRequestHandler):
+        def log_message(s,*a):pass
+        def do_GET(s):
+            v=json.dumps({**BAS,'hostname':'axe','ssid':'hemmanat','fallbackStratumUser':'reservadress','vrTemp':None}).encode();h=s.headers['x-miner']
+            if h.endswith('.122'):return s.send_error(503)
+            s.send_response(200);s.send_header('content-length',str(len(v)));s.end_headers();s.wfile.write(v[:20] if h.endswith('.54') else b'null' if h.endswith('.252') else v);s.close_connection=True
+    lm=http.server.ThreadingHTTPServer(('127.0.0.1',0),S);threading.Thread(target=lm.serve_forever,daemon=True).start()
+    hook=T/'hook.js';hook.write_text("const h=require('http'),g=h.get;h.get=(o,c)=>g({...o,headers:{'x-miner':o.host},host:'127.0.0.1',port:%d},c);const l=h.Server.prototype.listen;h.Server.prototype.listen=function(p,c){return l.call(this,0,'127.0.0.1',()=>console.log('PORT '+this.address().port))}"%lm.server_port)
+    n=subprocess.Popen(['node','-r',str(hook),str(R/'tools/aggregator.js')],stdout=subprocess.PIPE,text=True)
+    try:
+        port=n.stdout.readline().split()[1]
+        try:u=urllib.request.build_opener(urllib.request.ProxyHandler({})).open(f'http://127.0.0.1:{port}/all',timeout=8).read().decode();d=json.loads(u)
+        except Exception as e:u=repr(e);d=[]
+        ok('samlaren: ingen plånbok, pool eller nätverksnamn',bool(d) and not any(x in u for x in('hemligadress','reservadress','hemmanat','stratum')),u)
+        ok('samlaren: allt som sidan visar är med',bool(d) and d[0]['ok'] and d[0]['info']==dict(hostname='axe',hashRate=4000,temp=40,chipTemp=55.5,vrTemp=None,sharesAccepted=10,sharesRejected=1),u)
+        ok('samlaren: avbrutet svar, felkod och tomt svar blir offline',[x['ok'] for x in d]==[True,True,False,False,False],u)
+    finally:n.kill();n.wait();n.stdout.close();lm.shutdown();lm.server_close()
     # sidan
     with sync_playwright() as p:
         b=p.chromium.launch();js=[];FARM={};SAM=[]

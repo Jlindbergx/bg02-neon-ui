@@ -11,16 +11,27 @@ const MINERS = [
   { name: "Bitaxe 4", ip: "192.168.0.252" }
 ];
 const PORT = 8787;
+// Bara det som översikten visar lämnas ut. Minrarnas hela svar innehåller plånboksadress, pool och nätverksnamn,
+// och alla på nätet och alla webbsidor kan läsa det här flödet.
+const FALT = ["hostname", "hashRate", "temp", "chipTemp", "vrTemp", "sharesAccepted", "sharesRejected"];
+function urval(info) {
+  const ut = {};
+  for (const k of FALT) if (["string", "number"].includes(typeof info[k])) ut[k] = info[k];
+    else if (k in info) ut[k] = null; // givaren finns men saknar värde: sidan ska visa okänd
+  return ut;
+}
 
 function fetchMiner(m) {
   return new Promise(resolve => {
+    const nere = () => resolve({ name: m.name, ip: m.ip, ok: false });
     const req = http.get({ host: m.ip, path: "/api/system/info", timeout: 3000 }, r => {
       let b = "";
       r.on("data", c => (b += c));
-      r.on("end", () => { try { resolve({ name: m.name, ip: m.ip, ok: true, info: JSON.parse(b) }); } catch { resolve({ name: m.name, ip: m.ip, ok: false }); } });
+      r.on("end", () => { try { if (r.statusCode !== 200) return nere(); resolve({ name: m.name, ip: m.ip, ok: true, info: urval(JSON.parse(b)) }); } catch { nere(); } });
+      r.on("close", nere); // bruten mitt i svaret: gör inget om svaret redan är klart
     });
-    req.on("error", () => resolve({ name: m.name, ip: m.ip, ok: false }));
-    req.on("timeout", () => { req.destroy(); resolve({ name: m.name, ip: m.ip, ok: false }); });
+    req.on("error", nere);
+    req.on("timeout", () => { req.destroy(); nere(); });
   });
 }
 

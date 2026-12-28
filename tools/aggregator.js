@@ -11,10 +11,12 @@ const MINERS = [
   { name: "Bitaxe 4", ip: "192.168.0.252" }
 ];
 const PORT = 8787;
+const MAX_TID = 4000, MAX_SVAR = 256 * 1024; // per miner. Sidan väntar 6 s på samlaren.
 // Bara det som översikten visar lämnas ut. Minrarnas hela svar innehåller plånboksadress, pool och nätverksnamn,
 // och alla på nätet och alla webbsidor kan läsa det här flödet.
 const FALT = ["hostname", "hashRate", "temp", "chipTemp", "vrTemp", "sharesAccepted", "sharesRejected"];
 function urval(info) {
+  if (info === null || typeof info !== "object" || Array.isArray(info)) throw new Error("inte ett objekt");
   const ut = {};
   for (const k of FALT) if (["string", "number"].includes(typeof info[k])) ut[k] = info[k];
     else if (k in info) ut[k] = null; // givaren finns men saknar värde: sidan ska visa okänd
@@ -23,22 +25,29 @@ function urval(info) {
 
 function fetchMiner(m) {
   return new Promise(resolve => {
-    const nere = () => resolve({ name: m.name, ip: m.ip, ok: false });
-    const req = http.get({ host: m.ip, path: "/api/system/info", timeout: 3000 }, r => {
+    let req;
+    const klar = v => { clearTimeout(slut); resolve(v); };
+    const nere = () => { klar({ name: m.name, ip: m.ip, ok: false }); if (req) req.destroy(); };
+    const slut = setTimeout(nere, MAX_TID); // gäller hela svaret, även om det droppar in långsamt
+    req = http.get({ host: m.ip, path: "/api/system/info", timeout: 3000 }, r => {
       let b = "";
-      r.on("data", c => (b += c));
-      r.on("end", () => { try { if (r.statusCode !== 200) return nere(); resolve({ name: m.name, ip: m.ip, ok: true, info: urval(JSON.parse(b)) }); } catch { nere(); } });
+      r.on("data", c => { b += c; if (b.length > MAX_SVAR) nere(); });
+      r.on("end", () => { try { if (r.statusCode !== 200) return nere(); klar({ name: m.name, ip: m.ip, ok: true, info: urval(JSON.parse(b)) }); } catch { nere(); } });
       r.on("close", nere); // bruten mitt i svaret: gör inget om svaret redan är klart
     });
     req.on("error", nere);
-    req.on("timeout", () => { req.destroy(); nere(); });
+    req.on("timeout", nere);
   });
 }
+
+// Flera flikar samtidigt delar på en och samma hämtning, så att minrarna inte belastas mer.
+let pagar = null;
+const alla = () => (pagar ??= Promise.all(MINERS.map(fetchMiner)).finally(() => { pagar = null; }));
 
 http.createServer(async (req, res) => {
   res.setHeader("Access-Control-Allow-Origin", "*");
   if (req.url === "/all" || req.url === "/") {
-    const data = await Promise.all(MINERS.map(fetchMiner));
+    const data = await alla();
     res.setHeader("Content-Type", "application/json");
     res.end(JSON.stringify(data));
   } else { res.statusCode = 404; res.end("not found"); }

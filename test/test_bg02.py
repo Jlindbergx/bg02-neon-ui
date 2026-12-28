@@ -1,6 +1,6 @@
 """Provar sidan och skripten mot en låtsasminer på 127.0.0.1. Kontaktar aldrig en riktig miner.
 Kräver Python 3, playwright med Chromium, Node, bash och curl. Kör: python3 test/test_bg02.py"""
-import http.server,json,os,pathlib,subprocess,sys,tempfile,threading,time,urllib.request
+import concurrent.futures,http.server,json,os,pathlib,subprocess,sys,tempfile,threading,time,urllib.request
 from playwright.sync_api import sync_playwright
 R=pathlib.Path(__file__).resolve().parent.parent;fel=0;antal=0
 def ok(t,v,x=''):
@@ -62,9 +62,20 @@ with tempfile.TemporaryDirectory() as T:
     k,u=sh('build/build-www.sh',R/'ui/neon-ui.html',T/'ut.bin',gen,cwd=T);ok('bygget rör inte en befintlig mapp wwwroot',k==0 and (T/'wwwroot/eget').exists(),(k,u))
     os.environ['KORT']='1';k,u=sh('build/build-www.sh',R/'ui/neon-ui.html',T/'ut.bin',gen,cwd=T);ok('bygget: fel storlek ger felkod',k!=0,(k,u))
     # samlaren: alla minrar byts mot en låtsasminer på 127.0.0.1, så att inget annat kontaktas
+    LAGE={'typ':0,'n':0}
     class S(http.server.BaseHTTPRequestHandler):
         def log_message(s,*a):pass
         def do_GET(s):
+            LAGE['n']+=1
+            if LAGE['typ']:
+                try:
+                    s.send_response(200);s.end_headers()
+                    if s.headers['x-miner'].endswith('.4'):s.wfile.write(b' '*(600*1024)+b'{}')
+                    elif s.headers['x-miner'].endswith('.54'):s.wfile.write(b'[1]')
+                    else:
+                        for _ in range(40):s.wfile.write(b' ');s.wfile.flush();time.sleep(.3)
+                except OSError:pass
+                s.close_connection=True;return
             v=json.dumps({**BAS,'hostname':'axe','ssid':'hemmanat','fallbackStratumUser':'reservadress','vrTemp':None}).encode();h=s.headers['x-miner']
             if h.endswith('.122'):return s.send_error(503)
             s.send_response(200);s.send_header('content-length',str(len(v)));s.end_headers();s.wfile.write(v[:20] if h.endswith('.54') else b'null' if h.endswith('.252') else v);s.close_connection=True
@@ -78,6 +89,14 @@ with tempfile.TemporaryDirectory() as T:
         ok('samlaren: ingen plånbok, pool eller nätverksnamn',bool(d) and not any(x in u for x in('hemligadress','reservadress','hemmanat','stratum')),u)
         ok('samlaren: allt som sidan visar är med',bool(d) and d[0]['ok'] and d[0]['info']==dict(hostname='axe',hashRate=4000,temp=40,chipTemp=55.5,vrTemp=None,sharesAccepted=10,sharesRejected=1),u)
         ok('samlaren: avbrutet svar, felkod och tomt svar blir offline',[x['ok'] for x in d]==[True,True,False,False,False],u)
+        def hamta(_=0):
+            try:return json.loads(urllib.request.build_opener(urllib.request.ProxyHandler({})).open(f'http://127.0.0.1:{port}/all',timeout=12).read())
+            except Exception as e:return repr(e)
+        LAGE['n']=0
+        with concurrent.futures.ThreadPoolExecutor(6) as ex:LAGE['typ']=1;t0=time.time();v=list(ex.map(hamta,range(6)));t0=time.time()-t0
+        ok('samlaren: droppande, för stort eller felformat svar stoppas inom 5 s',t0<5 and all(isinstance(x,list) and not any(y['ok'] for y in x) for x in v),(t0,v[0]))
+        ok('samlaren: sex samtidiga frågor ger en hämtning per miner',LAGE['n']==5,LAGE);LAGE['typ']=0
+        ok('samlaren: återhämtar sig',hamta()[0]['ok'])
     finally:n.kill();n.wait();n.stdout.close();lm.shutdown();lm.server_close()
     # sidan
     with sync_playwright() as p:
@@ -86,8 +105,8 @@ with tempfile.TemporaryDirectory() as T:
         def vag(r):
             u=r.request.url
             if u.startswith((f'http://{IP}/',*SAM)):return r.continue_()
-            v=FARM.get(u.split('/')[2])
-            r.abort() if v is None else r.fulfill(status=200,headers={'access-control-allow-origin':'*'},content_type='application/json',body=json.dumps(v))
+            k=u.split('/')[2];v=FARM.get(k)
+            r.abort() if k not in FARM else r.fulfill(status=200,headers={'access-control-allow-origin':'*'},content_type='application/json',body=json.dumps(v))
         def sida(**k):
             ny(**k);g=b.new_page();g.route('**/*',vag);g.on('pageerror',lambda e:js.append(str(e)));g.on('dialog',lambda d:d.accept());g.goto(f'http://{IP}/');g.wait_for_function("document.getElementById('conn').textContent.includes('Ansluten')");return g
         g=sida();ok('normala temperaturer är gröna',g.inner_text('#chipT').startswith('55.5') and 'ok' in g.get_attribute('#chipT','class'));g.close()
@@ -107,6 +126,23 @@ with tempfile.TemporaryDirectory() as T:
             r,s=oversikt(bg={'chipTemp':v,'vrTemp':v},ax={'temp':v,'vrTemp':v});ok(f'översikt: temperatur {v!r} är okänd, inte grön',all(x[0].count('okänd')==2 and 'class="ok"' not in x[1] for x in r[:2]),r[:2])
         g=sida(svar={'sharesAccepted':0,'sharesRejected':0});ok('pool utan andelar kallas inte frisk','frisk' not in g.inner_text('#poolInfo') and 'okänd' in g.inner_text('#poolInfo'));g.close()
         g=sida(svar={'sharesAccepted':1000,'sharesRejected':1});ok('pool med låg avvisning är frisk','frisk' in g.inner_text('#poolInfo'));g.close()
+        for v in (None,'text',5,True,[1]):
+            FARM.clear();FARM.update({'192.168.0.5':v,'192.168.0.4':BAS});g=sida();g.wait_for_function("document.querySelectorAll('#minersBody tr').length==5");r=g.inner_text('#minersBody');g.close();FARM.clear();ok(f'översikt: svaret {v!r} blir offline och stoppar inte de andra',r.count('offline')==4 and r.count('online')==1,r)
+        class H(http.server.BaseHTTPRequestHandler):
+            n=0
+            def log_message(s,*a):pass
+            def do_GET(s):
+                H.n+=1;v=json.dumps(BAS).encode()
+                try:
+                    s.send_response(200);s.send_header('access-control-allow-origin','*');s.send_header('content-length',str(len(v)));s.end_headers()
+                    if H.n==1:s.wfile.write(v[:9]);s.wfile.flush();time.sleep(8)
+                    else:s.wfile.write(v)
+                except OSError:pass
+        hs=http.server.ThreadingHTTPServer(('127.0.0.1',0),H);threading.Thread(target=hs.serve_forever,daemon=True).start();hp='127.0.0.1:%d'%hs.server_port;SAM.append('http://'+hp)
+        g=sida();g.evaluate("clearInterval(timer)");g.wait_for_function("!minersBusy");g.evaluate("h=>{MINERS[0].ip=h;pollMiners()}",hp)
+        try:g.wait_for_function("!minersBusy",timeout=6000);g.evaluate("pollMiners()");r=g.inner_text('#minersBody')
+        except Exception as e:r='låst'
+        ok('översikt: halvt svar låser inte, nästa hämtning fungerar',H.n==2 and r.count('online')==1,(H.n,r));g.close();hs.shutdown();hs.server_close()
         # samlaren svarar först efter drygt 3 s när en miner är tyst
         class A(http.server.BaseHTTPRequestHandler):
             def log_message(s,*a):pass
@@ -115,7 +151,7 @@ with tempfile.TemporaryDirectory() as T:
                 try:s.send_response(200);s.send_header('access-control-allow-origin','*');s.send_header('content-length',str(len(v)));s.end_headers();s.wfile.write(v)
                 except OSError:pass
         sam=http.server.ThreadingHTTPServer(('127.0.0.1',0),A);threading.Thread(target=sam.serve_forever,daemon=True).start();SAM.append('http://127.0.0.1:%d'%sam.server_port)
-        g=sida();g.evaluate("u=>{document.getElementById('aggUrl').value=u;store.set('agg',u);clearInterval(timer)}",SAM[0]);g.wait_for_function("!minersBusy");g.evaluate("pollMiners()");r=g.inner_text('#minersBody')
+        g=sida();g.evaluate("u=>{document.getElementById('aggUrl').value=u;store.set('agg',u);clearInterval(timer)}",SAM[-1]);g.wait_for_function("!minersBusy");g.evaluate("pollMiners()");r=g.inner_text('#minersBody')
         ok('samlaren: långsamt svar används, tom rad blir offline','Via samlaren' in r and r.count('offline')==2,r);g.close();sam.shutdown();sam.server_close()
         def ladda(fil,falt='wwwFile',knapp='btnWww2',ut='wwwMsg',**k):
             g=sida(**k);L.logg=[];g.evaluate("document.querySelectorAll('details').forEach(d=>d.open=true)");g.set_input_files('#'+falt,str(fil));g.evaluate(f"document.getElementById('{knapp}').click()");g.wait_for_function(f"(t=>t&&!/…$/.test(t))(document.getElementById('{ut}').textContent)");t=g.text_content('#'+ut);g.close();return t,L.logg
@@ -126,5 +162,10 @@ with tempfile.TemporaryDirectory() as T:
         t,l=ladda(kort);ok('sidan: fel storlek skickas aldrig',l==[] and 'Fel storlek' in t,(t,l))
         t,l=ladda(app,'fwFile','btnFw','fwMsg',ota='bryt');ok('sidan: avbruten firmware visas som okänd',t.startswith('Okänt'),(t,l))
         t,l=ladda(app,'fwFile','btnFw','fwMsg');ok('sidan: firmware tas emot',t.startswith('Minern tog emot') and l==['upp','OTA'],(t,l))
+        for namn,b1,b2 in(('samma fil','btnWww2','btnWww2'),('olika filer','btnWww2','btnFw')):
+            g=sida();L.logg=[];g.evaluate("document.querySelectorAll('details').forEach(d=>d.open=true)");g.set_input_files('#wwwFile',str(www));g.set_input_files('#fwFile',str(app))
+            r=g.evaluate("([a,b])=>{const A=document.getElementById(a),B=document.getElementById(b);A.onclick();B.onclick();return ['btnFw','btnWww2','btnRestart'].map(i=>document.getElementById(i).disabled)}",[b1,b2]);g.wait_for_function("document.getElementById('wwwMsg').textContent.startsWith('Minern tog emot')");g.wait_for_timeout(300)
+            e=g.evaluate("['btnFw','btnWww2','btnRestart'].map(i=>document.getElementById(i).disabled)");ok(f'sidan: två samtidiga tryck, {namn}, ger en uppladdning',L.logg==['upp','OTAWWW'] and all(r) and not any(e),(L.logg,r,e));g.close()
+        g=sida();L.logg=[];g.evaluate("window.confirm=()=>false");g.set_input_files('#wwwFile',str(www));g.evaluate("document.getElementById('btnWww2').onclick()");g.wait_for_timeout(300);ok('sidan: nej i frågan skickar inget och låser upp knapparna',L.logg==[] and not g.evaluate("uploading||document.getElementById('btnWww2').disabled"),L.logg);g.close()
         ok('inga JS-fel',not js,js);b.close()
 srv.shutdown();print(f'{antal-fel} av {antal} godkända');sys.exit(bool(fel))

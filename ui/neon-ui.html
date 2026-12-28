@@ -340,14 +340,15 @@ const MINERS = [
   { name: "Bitaxe 3", ip: "192.168.0.122" },
   { name: "Bitaxe 4", ip: "192.168.0.252" }
 ];
+const isObj = o => o !== null && typeof o === "object" && !Array.isArray(o);
 async function fetchMiner(m){
   const ctrl = new AbortController(); const to = setTimeout(() => ctrl.abort(), 3500);
   try {
     const r = await fetch(`http://${m.ip}/api/system/info`, { cache:"no-store", signal: ctrl.signal });
-    clearTimeout(to);
-    if (!r.ok) return { m, ok:false };
-    return { m, ok:true, d: await r.json() };
-  } catch { clearTimeout(to); return { m, ok:false }; }
+    const d = r.ok ? await r.json() : null;
+    return { m, ok: isObj(d), d };
+  } catch { return { m, ok:false }; }
+  finally { clearTimeout(to); } // först när hela svaret är läst, annars kan ett halvt svar låsa översikten
 }
 let minersBusy = false; // en miner som inte svarar tar 3,5 s, längre än kortaste intervallet
 async function readMiners(){
@@ -357,7 +358,7 @@ async function readMiners(){
     try {
       const r = await fetch(agg.replace(/\/+$/, "") + "/all", { cache:"no-store", signal: ctrl.signal });
       const arr = r.ok ? await r.json() : null;
-      if (Array.isArray(arr)) return arr.map(x => ({ m: { name: x?.name, ip: x?.ip }, ok: !!(x?.ok && x.info), d: x?.info }));
+      if (Array.isArray(arr)) return arr.map(x => ({ m: { name: x?.name, ip: x?.ip }, ok: x?.ok === true && isObj(x.info), d: x?.info }));
     } catch {} finally { clearTimeout(to); }
   }
   return Promise.all(MINERS.map(fetchMiner));
@@ -481,14 +482,16 @@ let uploading = false;
 async function uploadBin(inputId, url, msgId, isApp){
   const msg = t => { $(msgId).textContent = t; };
   if (uploading) return;
+  uploading = true; // före första await, så att två tryck aldrig ger två uppladdningar
+  const knappar = ["btnFw", "btnWww2", "btnRestart"].map($);
+  knappar.forEach(k => { k.disabled = true; });
+  try {
   const file = $(inputId).files[0];
   if (!file){ msg("Välj en .bin först"); return; }
   const head = new Uint8Array(await file.slice(0,1).arrayBuffer());
   if (isApp && head[0] !== 0xE9){ msg("Inte en ESP32-appimage (ska börja med 0xE9)"); return; }
   if (!isApp && file.size !== WWW_SIZE){ msg(`Fel storlek för webbgränssnittet: ${file.size} byte, ska vara ${WWW_SIZE}. Inget är skickat.`); return; }
   if (!confirm(`Ladda upp ${file.name} (${(file.size/1024).toFixed(0)} KB)?${isApp ? " Minern startar om." : ""}`)) return;
-  uploading = true;
-  try {
     msg("Låser upp…");
     try { await unlockUpdate(); } catch (e) { msg("Upplåsningen misslyckades (" + e.message + "). Inget är skickat."); return; }
     msg("Laddar upp…");
@@ -497,7 +500,8 @@ async function uploadBin(inputId, url, msgId, isApp){
     catch { msg("Okänt resultat: förbindelsen bröts under uppladdningen. Stäng inte av strömmen. Vänta en minut och kontrollera att minern svarar och vilken version den visar."); return; }
     if (!r.ok){ msg("Fel: minern nekade filen (HTTP " + r.status + "). " + (await r.text().catch(() => "")).slice(0, 200)); return; }
     msg("Minern tog emot filen." + (isApp ? " Den startar om. Kontrollera versionen när den svarar igen." : " Ladda om sidan om en stund."));
-  } finally { uploading = false; }
+  } catch (e) { msg("Filen gick inte att läsa (" + e.message + "). Inget är skickat."); }
+  finally { uploading = false; knappar.forEach(k => { k.disabled = false; }); }
 }
 if (ON_DEVICE) {
   $("roHint").textContent = "Ändringar sparas direkt på minern.";

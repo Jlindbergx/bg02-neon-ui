@@ -97,3 +97,25 @@ This tool targets Magicminer's own BG02 firmware and is shared with Magicminer t
 use, test, and — if they choose — release publicly. See the accompanying note.
 
 See `docs/HOW-IT-WORKS.md` for the technical details.
+
+## Prebuilt neon LCD firmware (3 pages)
+
+`firmware/neonos-bg02-3page.bin` is a ready-to-flash build of the BG02's
+on-device colour LCD, restyled as a 3-page neon display with live data:
+
+1. **STATS** – hashrate, temp, power, fan, voltage  (`docs/screenshots/lcd-page1.jpg`)
+2. **SYSTEMINFO** – uptime, pool, accepted, difficulty, rejects, shares/min  (`docs/screenshots/lcd-page2.jpg`)
+3. **KURS** – live BTC/USD price, current draw, firmware, chip temp  (`docs/screenshots/lcd-page3.jpg`)
+
+The source screen artwork (320×170) is in `firmware/screens/`.
+
+Flash it the same way as any app image:
+
+```
+Windows:       tools\flash-firmware.bat 192.168.0.5 firmware\neonos-bg02-3page.bin
+macOS / Linux: ./tools/flash-firmware.sh 192.168.0.5 firmware/neonos-bg02-3page.bin
+```
+
+It flashes to the inactive OTA slot and reboots; the `factory` partition is
+left untouched, so a bad flash always recovers via `/recovery`. Mining
+behaviour, tuning and the over-temp / over-current protection are unchanged.

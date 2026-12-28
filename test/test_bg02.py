@@ -63,14 +63,32 @@ with tempfile.TemporaryDirectory() as T:
     os.environ['KORT']='1';k,u=sh('build/build-www.sh',R/'ui/neon-ui.html',T/'ut.bin',gen,cwd=T);ok('bygget: fel storlek ger felkod',k!=0,(k,u))
     # sidan
     with sync_playwright() as p:
-        b=p.chromium.launch();js=[]
+        b=p.chromium.launch();js=[];FARM={};fragor=[]
+        # Sidan har hemmanätets adresser inskrivna. Allt utom låtsasminern stoppas här, så att provet aldrig når en riktig miner.
+        def vag(r):
+            u=r.request.url
+            if u.startswith(f'http://{IP}/'):return r.continue_()
+            fragor.append(u);v=FARM.get(u.split('/')[2])
+            r.abort() if v is None else r.fulfill(status=200,headers={'access-control-allow-origin':'*'},content_type='application/json',body=json.dumps(v))
         def sida(**k):
-            ny(**k);g=b.new_page();g.on('pageerror',lambda e:js.append(str(e)));g.on('dialog',lambda d:d.accept());g.goto(f'http://{IP}/');g.wait_for_function("document.getElementById('conn').textContent.includes('Ansluten')");return g
+            ny(**k);g=b.new_page();g.route('**/*',vag);g.on('pageerror',lambda e:js.append(str(e)));g.on('dialog',lambda d:d.accept());g.goto(f'http://{IP}/');g.wait_for_function("document.getElementById('conn').textContent.includes('Ansluten')");return g
         g=sida();ok('normala temperaturer är gröna',g.inner_text('#chipT').startswith('55.5') and 'ok' in g.get_attribute('#chipT','class'));g.close()
         for v in (0,None,'',-1,-127,True,999,'fel'):
             g=sida(svar={'chipTemp':v,'vrTemp':v,'temp':v});r=[(g.inner_text('#'+i),g.get_attribute('#'+i,'class')) for i in('chipT','vrT','boardT')];ok(f'temperatur {v!r} visas som okänd, inte grön',all(a=='okänd' and 'ok' not in c.split() for a,c in r),r);g.close()
         g=sida(svar={'chipTemp':95});ok('hög temperatur är fortfarande röd','hot' in g.get_attribute('#chipT','class'));g.close()
         g=sida(svar={'asicCount':10**7,'asicDetected':-5});ok('orimligt antal kretsar begränsas',g.locator('#chips span').count()==64);g.close()
+        # översikten över alla minrar
+        def oversikt(**m):
+            FARM.clear();FARM.update({'192.168.0.5':{**BAS,**m.get('bg',{})},'192.168.0.4':{'hashRate':1000,'temp':61,'vrTemp':50,'sharesAccepted':5,'sharesRejected':0,**m.get('ax',{})}})
+            g=sida();g.wait_for_function("document.querySelectorAll('#minersBody tr').length==5");r=[(t.locator('td').nth(3).inner_text(),t.locator('td').nth(3).inner_html(),t.inner_text()) for t in g.locator('#minersBody tr').all()];s=g.text_content('#farmTotal');g.close();FARM.clear();return r,s
+        r,s=oversikt();ok('översikt: BG02 visar kretsens temperatur, Bitaxe sin egen',r[0][0].startswith('56 °C') and r[1][0].startswith('61 °C'),r)
+        ok('översikt: summa och tysta minrar',s=='5.00 TH/s' and sum('offline' in x[2] for x in r)==3,(s,r))
+        r,s=oversikt(bg={'chipTemp':95,'temp':40});ok('översikt: het krets är röd fast kortet är svalt','class="hot"' in r[0][1],r[0])
+        r,s=oversikt(bg={'vrTemp':90});ok('översikt: het VR är röd','class="hot"' in r[0][1],r[0])
+        for v in (0,None,-1,999,'fel'):
+            r,s=oversikt(bg={'chipTemp':v,'vrTemp':v},ax={'temp':v,'vrTemp':v});ok(f'översikt: temperatur {v!r} är okänd, inte grön',all(x[0].count('okänd')==2 and 'class="ok"' not in x[1] for x in r[:2]),r[:2])
+        g=sida(svar={'sharesAccepted':0,'sharesRejected':0});ok('pool utan andelar kallas inte frisk','frisk' not in g.inner_text('#poolInfo') and 'okänd' in g.inner_text('#poolInfo'));g.close()
+        g=sida(svar={'sharesAccepted':1000,'sharesRejected':1});ok('pool med låg avvisning är frisk','frisk' in g.inner_text('#poolInfo'));g.close()
         def ladda(fil,falt='wwwFile',knapp='btnWww2',ut='wwwMsg',**k):
             g=sida(**k);L.logg=[];g.evaluate("document.querySelectorAll('details').forEach(d=>d.open=true)");g.set_input_files('#'+falt,str(fil));g.evaluate(f"document.getElementById('{knapp}').click()");g.wait_for_function(f"(t=>t&&!/…$/.test(t))(document.getElementById('{ut}').textContent)");t=g.text_content('#'+ut);g.close();return t,L.logg
         t,l=ladda(www);ok('sidan: lyckad uppladdning',t.startswith('Minern tog emot') and l==['upp','OTAWWW'],(t,l))

@@ -7,6 +7,8 @@ cable, no serial, no re-flash of the mining firmware.**
 Everything here was built and tested on a live BG02. It is meant for Magicminer /
 the vendor to try on their own machines.
 
+![NeonOS dashboard for the BG02](docs/screenshots/dashboard.jpg)
+
 ## What's included
 
 ```
@@ -21,9 +23,17 @@ docs/HOW-IT-WORKS.md   Technical reference (endpoints, OTA unlock, SPIFFS params
 
 ## What the UI does
 
-- Live dashboard: hashrate (with sparkline), best difficulty (all-time + this
-  session + **previous session**, remembered across restarts), per-chip status,
-  chip / VR / board temperatures, power, fan, pool and share stats.
+- Live dashboard: hashrate (with a sparkline kept across page reloads), best
+  difficulty (all-time + this session + **previous session**, remembered across
+  restarts), per-chip status, chip / VR / board temperatures, power, fan, pool
+  and share stats — with a **reject-rate warning** that turns amber/red.
+- **All-miners overview** — one table that shows this BG02 plus any other miners
+  on the network (AxeOS / Bitaxe included) at once: total hashrate, per-unit
+  hashrate, temperature, reject-rate and online/offline.
+- **Pool health** — primary/fallback status, a healthy / elevated / high-reject
+  readout, and the miner's live response time in ms.
+- **Solo-odds** — estimated average time to a block from the live hashrate and
+  the current network difficulty (fetched live when the browser has internet).
 - Settings panel (served from the miner, saves directly to it):
   - **Frequency** and **core voltage** as presets + custom value
   - **Automatic fan** / manual fan %

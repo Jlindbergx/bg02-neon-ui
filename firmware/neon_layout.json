@@ -1,0 +1,218 @@
+{
+  "schema_version": 1,
+  "width": 320,
+  "height": 170,
+  "color_space": "sRGB",
+  "coordinate_system": {
+    "origin": "top-left",
+    "x": "right",
+    "y": "down",
+    "text_anchor": "x is horizontal alignment anchor; y is top of reserved value rectangle, NOT baseline",
+    "units": "px",
+    "max_width": "clip or fit text within max_width; never wrap",
+    "max_height": "fit glyphs including ascenders and descenders within max_height",
+    "unknown": "Use — if unavailable; never render missing values as zero. For stale BTC/USD show — or a visibly stale indicator within bounds. Color may change for alarms.",
+    "rounding": "All dimensions are integer pixels. The font_px values are recommendations; fit actual glyph bounding box in reserved rectangle, adjusting size or truncating when needed."
+  },
+  "pages": [
+    {
+      "page": 1,
+      "file": "neon_bg_page1_320x170.png",
+      "fields": [
+        {
+          "id": "ip",
+          "x": 190,
+          "y": 5,
+          "align": "left",
+          "max_width": 119,
+          "max_height": 12,
+          "color": "#66EFFF",
+          "font_px": 11,
+          "format": "IPv4 or shortened IPv6 / hostname; fit/truncate"
+        },
+        {
+          "id": "hashrate",
+          "x": 160,
+          "y": 36,
+          "align": "center",
+          "max_width": 248,
+          "max_height": 31,
+          "color": "#FF74DF",
+          "font_px": 29,
+          "format": "number only; TH/s is static below"
+        },
+        {
+          "id": "temp",
+          "x": 82,
+          "y": 102,
+          "align": "center",
+          "max_width": 124,
+          "max_height": 14,
+          "color": "#66EFFF",
+          "font_px": 15,
+          "format": "number + °C"
+        },
+        {
+          "id": "power",
+          "x": 238,
+          "y": 102,
+          "align": "center",
+          "max_width": 124,
+          "max_height": 14,
+          "color": "#FFE06B",
+          "font_px": 15,
+          "format": "number + W"
+        },
+        {
+          "id": "fan_rpm",
+          "x": 82,
+          "y": 141,
+          "align": "center",
+          "max_width": 124,
+          "max_height": 14,
+          "color": "#8DF9A9",
+          "font_px": 15,
+          "format": "integer RPM; label includes RPM"
+        },
+        {
+          "id": "rejects",
+          "x": 238,
+          "y": 141,
+          "align": "center",
+          "max_width": 124,
+          "max_height": 14,
+          "color": "#FF74DF",
+          "font_px": 15,
+          "format": "count and optionally percentage; fit within box"
+        }
+      ]
+    },
+    {
+      "page": 2,
+      "file": "neon_bg_page2_320x170.png",
+      "fields": [
+        {
+          "id": "uptime",
+          "x": 14,
+          "y": 32,
+          "align": "left",
+          "max_width": 128,
+          "max_height": 9,
+          "color": "#66EFFF",
+          "font_px": 10,
+          "format": "compact duration"
+        },
+        {
+          "id": "pool",
+          "x": 170,
+          "y": 32,
+          "align": "left",
+          "max_width": 128,
+          "max_height": 9,
+          "color": "#66EFFF",
+          "font_px": 9,
+          "format": "hostname only, no scheme or credentials; truncate"
+        },
+        {
+          "id": "accepted",
+          "x": 14,
+          "y": 54,
+          "align": "left",
+          "max_width": 128,
+          "max_height": 9,
+          "color": "#8DF9A9",
+          "font_px": 10,
+          "format": "integer or compact count"
+        },
+        {
+          "id": "difficulty",
+          "x": 170,
+          "y": 54,
+          "align": "left",
+          "max_width": 128,
+          "max_height": 9,
+          "color": "#FF74DF",
+          "font_px": 10,
+          "format": "compact value with scale suffix"
+        },
+        {
+          "id": "rejects",
+          "x": 14,
+          "y": 76,
+          "align": "left",
+          "max_width": 128,
+          "max_height": 9,
+          "color": "#FF74DF",
+          "font_px": 10,
+          "format": "count and optionally percentage; fit within box"
+        },
+        {
+          "id": "shares_per_min",
+          "x": 170,
+          "y": 76,
+          "align": "left",
+          "max_width": 128,
+          "max_height": 9,
+          "color": "#8DF9A9",
+          "font_px": 10,
+          "format": "numeric rate"
+        },
+        {
+          "id": "voltage",
+          "x": 14,
+          "y": 98,
+          "align": "left",
+          "max_width": 128,
+          "max_height": 9,
+          "color": "#FFE06B",
+          "font_px": 10,
+          "format": "number + V"
+        },
+        {
+          "id": "current",
+          "x": 170,
+          "y": 98,
+          "align": "left",
+          "max_width": 128,
+          "max_height": 9,
+          "color": "#FFE06B",
+          "font_px": 10,
+          "format": "number + A"
+        },
+        {
+          "id": "firmware",
+          "x": 14,
+          "y": 120,
+          "align": "left",
+          "max_width": 128,
+          "max_height": 9,
+          "color": "#E9F7FF",
+          "font_px": 10,
+          "format": "compact version; truncate if needed"
+        },
+        {
+          "id": "chip_temp_max",
+          "x": 170,
+          "y": 120,
+          "align": "left",
+          "max_width": 128,
+          "max_height": 9,
+          "color": "#66EFFF",
+          "font_px": 10,
+          "format": "number + °C"
+        },
+        {
+          "id": "btc_usd",
+          "x": 170,
+          "y": 145,
+          "align": "left",
+          "max_width": 136,
+          "max_height": 16,
+          "color": "#8DF9A9",
+          "font_px": 15,
+          "format": "USD amount, e.g. dollar prefix; no SEK"
+        }
+      ]
+    }
+  ]
+}

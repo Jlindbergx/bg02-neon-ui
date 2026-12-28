@@ -17,14 +17,28 @@ if [ ! -f "$FILE" ]; then
   exit 1
 fi
 
+# The www partition is exactly 3 MB. Anything else is the wrong file or a broken download.
+SIZE=$(wc -c < "$FILE" | tr -d ' ')
+if [ "$SIZE" != "3145728" ]; then
+  echo "Refusing: $FILE is $SIZE bytes, the UI image must be exactly 3145728."
+  exit 1
+fi
+
+BODY=$(mktemp); trap 'rm -f "$BODY"' EXIT
+
 echo "==> Unlocking OTA on $IP"
-curl -s -m 15 "http://$IP/api/system/up?t=$T&h=$H" >/dev/null || true
+CODE=$(curl -sS -m 15 -o /dev/null -w '%{http_code}' "http://$IP/api/system/up?t=$T&h=$H") || CODE="no answer"
+case "$CODE" in 2??) ;; *) echo "STOPPED: unlock failed ($CODE). Nothing was uploaded."; exit 1;; esac
 
 echo "==> Uploading web UI: $FILE"
-curl -s -m 120 -X POST \
+if ! CODE=$(curl -sS -m 120 -o "$BODY" -w '%{http_code}' -X POST \
   -H "Content-Type: application/octet-stream" \
   --data-binary "@$FILE" \
-  "http://$IP/api/system/OTAWWW"
+  "http://$IP/api/system/OTAWWW"); then
+  echo "UNKNOWN RESULT: the connection broke during the upload. Do not cut the power."
+  echo "Wait a minute, then check http://$IP. The /recovery page can restore a broken UI."
+  exit 2
+fi
+case "$CODE" in 2??) ;; *) echo "FAILED: the miner refused the image (HTTP $CODE)."; head -c 300 "$BODY"; echo; exit 1;; esac
 
-echo
-echo "==> Done. Wait ~15s and reload  http://$IP"
+echo "==> The miner accepted the image. Wait ~15s and reload  http://$IP"

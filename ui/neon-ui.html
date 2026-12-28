@@ -207,11 +207,15 @@ let lastUptime = null, lastSessBest = null;
 const hist = []; const HIST_MAX = 720; let peak = 0;
 let lastLatency = null, lastData = null, netDiff = null;
 
-const num = v => Number.isFinite(Number(v)) ? Number(v) : null;
+// Saknat värde är inte noll: null, tom text och ja/nej ger null.
+const num = v => (typeof v === "number" || (typeof v === "string" && v.trim() !== "")) && Number.isFinite(Number(v)) ? Number(v) : null;
+// Firmware svarar 0 eller negativt när en givare saknas. Det och orimligt höga värden visas som okänt, aldrig som grönt.
+const temp = v => { const t = num(v); return t != null && t > 0 && t <= 150 ? t : null; };
+const chipCount = v => Math.max(0, Math.min(64, Math.floor(num(v) ?? 0)));
 const f = (v, d=1) => v == null ? "—" : v.toFixed(d);
 const esc = s => String(s ?? "—").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function dur(s){ s = Math.floor(s||0); const d = Math.floor(s/86400), h = Math.floor(s%86400/3600), m = Math.floor(s%3600/60); return d ? `${d} d ${h} h` : h ? `${h} h ${m} min` : `${m} min`; }
-function tempClass(t, warn, hot){ return t == null ? "" : t >= hot ? "hot" : t >= warn ? "warn" : "ok"; }
+function tempClass(t, warn, hot){ return t == null ? "warn" : t >= hot ? "hot" : t >= warn ? "warn" : "ok"; }
 function meter(el, pct, cls){ el.style.width = Math.max(0, Math.min(100, pct)) + "%"; el.style.background = cls === "hot" ? "var(--red)" : cls === "warn" ? "var(--orange)" : "linear-gradient(90deg,var(--cyan),var(--pink))"; }
 function setVal(id, v, unit, cls){ const el = $(id); el.innerHTML = v === "—" ? "—" : `${v}<span class="u">${unit}</span>`; el.className = "val " + (cls||""); }
 function maskUser(u){ if (!u) return "—"; const [addr, worker] = String(u).split("."); const a = addr.length > 14 ? addr.slice(0,6) + "…" + addr.slice(-4) : addr; return worker ? `${a}.${worker}` : a; }
@@ -253,18 +257,18 @@ function render(d){
   $("rejPct").textContent = acc + rej ? f(rejR,2) + " % avvisade" : "—";
   $("rejPct").className = acc + rej ? (rejR >= 5 ? "hot" : rejR >= 2 ? "warn" : "ok") : "";
 
-  const det = num(d.asicDetected) ?? 0, cnt = num(d.asicCount) ?? 0;
+  const det = chipCount(d.asicDetected), cnt = chipCount(d.asicCount);
   $("chips").innerHTML = Array.from({length: Math.max(cnt, det, 1)}, (_, i) => `<span class="${i < det ? "on" : ""}">${i+1}</span>`).join("");
   $("asicTxt").innerHTML = `${det} av ${cnt} × ${esc(d.ASICModel)} detekterade` + (det < cnt ? ` · <span class="hot">${cnt-det} saknas</span>` : "");
 
   setVal("power", pw == null ? "—" : f(pw,1), "W");
   $("vin").textContent = num(d.voltage) != null ? `Inspänning ${f(num(d.voltage)/1000,2)} V` : "—";
 
-  const ct = num(d.chipTemp), vt = num(d.vrTemp), bt = num(d.temp);
+  const ct = temp(d.chipTemp), vt = temp(d.vrTemp), bt = temp(d.temp);
   const cc = tempClass(ct, 65, 70), vc = tempClass(vt, 75, 80), bc = tempClass(bt, 55, 65);
-  setVal("chipT", ct == null ? "—" : f(ct,1), "°C", cc); meter($("mChip"), (ct??0)/80*100, cc);
-  setVal("vrT", vt == null ? "—" : f(vt,0), "°C", vc); meter($("mVr"), (vt??0)/90*100, vc);
-  setVal("boardT", bt == null ? "—" : f(bt,0), "°C", bc);
+  setVal("chipT", ct == null ? "okänd" : f(ct,1), ct == null ? "" : "°C", cc); meter($("mChip"), (ct??0)/80*100, cc);
+  setVal("vrT", vt == null ? "okänd" : f(vt,0), vt == null ? "" : "°C", vc); meter($("mVr"), (vt??0)/90*100, vc);
+  setVal("boardT", bt == null ? "okänd" : f(bt,0), bt == null ? "" : "°C", bc);
   $("overheat").innerHTML = d.overheat_mode ? `<span class="hot">Överhettningsläge aktivt</span>` : "Överhettningsläge av";
 
   const fp = num(d.fanspeed), fr = num(d.fanrpm);
@@ -286,7 +290,7 @@ function render(d){
   const health = fb ? "<span class='warn'>på reservpool</span>"
     : rejR >= 5 ? `<span class='hot'>hög avvisning (${f(rejR,1)} %)</span>`
     : rejR >= 2 ? `<span class='warn'>förhöjd avvisning (${f(rejR,1)} %)</span>`
-    : "<span class='ok'>frisk</span>";
+    : acc + rej ? "<span class='ok'>frisk</span>" : "<span class='warn'>okänd, inga andelar än</span>";
   $("poolInfo").innerHTML = `
     <dt>Hälsa</dt><dd>${health}${lastLatency != null ? ` · svarstid ${lastLatency} ms` : ""}</dd>
     <dt>Primär</dt><dd>${esc(d.stratumURL)}:${esc(d.stratumPort)} ${fb ? "" : "<span class='ok'>← aktiv</span>"}</dd>
@@ -336,35 +340,40 @@ const MINERS = [
   { name: "Bitaxe 3", ip: "192.168.0.122" },
   { name: "Bitaxe 4", ip: "192.168.0.252" }
 ];
+const isObj = o => o !== null && typeof o === "object" && !Array.isArray(o);
 async function fetchMiner(m){
   const ctrl = new AbortController(); const to = setTimeout(() => ctrl.abort(), 3500);
   try {
     const r = await fetch(`http://${m.ip}/api/system/info`, { cache:"no-store", signal: ctrl.signal });
-    clearTimeout(to);
-    if (!r.ok) return { m, ok:false };
-    return { m, ok:true, d: await r.json() };
-  } catch { clearTimeout(to); return { m, ok:false }; }
+    const d = r.ok ? await r.json() : null;
+    return { m, ok: isObj(d), d };
+  } catch { return { m, ok:false }; }
+  finally { clearTimeout(to); } // först när hela svaret är läst, annars kan ett halvt svar låsa översikten
 }
-async function pollMiners(){
-  let res = null;
+let minersBusy = false; // en miner som inte svarar tar 3,5 s, längre än kortaste intervallet
+async function readMiners(){
   const agg = (store.get("agg", "") || "").trim();
   if (agg){
+    const ctrl = new AbortController(); const to = setTimeout(() => ctrl.abort(), 6000); // samlaren väntar själv 3 s på tysta minrar
     try {
-      const ctrl = new AbortController(); const to = setTimeout(() => ctrl.abort(), 3000);
       const r = await fetch(agg.replace(/\/+$/, "") + "/all", { cache:"no-store", signal: ctrl.signal });
-      clearTimeout(to);
-      const arr = await r.json();
-      if (Array.isArray(arr)) res = arr.map(x => ({ m: { name: x.name, ip: x.ip }, ok: !!x.ok, d: x.info }));
-    } catch {}
+      const arr = r.ok ? await r.json() : null;
+      if (Array.isArray(arr)) return arr.map(x => ({ m: { name: x?.name, ip: x?.ip }, ok: x?.ok === true && isObj(x.info), d: x?.info }));
+    } catch {} finally { clearTimeout(to); }
   }
-  if (!res) res = await Promise.all(MINERS.map(fetchMiner));
+  return Promise.all(MINERS.map(fetchMiner));
+}
+async function pollMiners(){
+  if (minersBusy) return;
+  minersBusy = true;
+  let res; try { res = await readMiners(); } finally { minersBusy = false; }
   let total = 0, any = false;
   $("minersBody").innerHTML = res.map(x => {
     if (!x.ok) return `<tr><td>${esc(x.m.name)}</td><td class="ip hideSm">${esc(x.m.ip)}</td><td>—</td><td>—</td><td>—</td><td><span class="dot" style="color:var(--red)"></span>offline</td></tr>`;
     const d = x.d; any = true;
     const th = num(d.hashRate) != null ? num(d.hashRate)/1000 : null; if (th) total += th;
-    const t = num(d.temp), vt = num(d.vrTemp);
-    const tc = tempClass(t, 65, 70);
+    // BG02 har kretsens temperatur i chipTemp och kortets i temp. Bitaxe har kretsens i temp.
+    const t = temp("chipTemp" in d ? d.chipTemp : d.temp), vt = temp(d.vrTemp);
     const acc = num(d.sharesAccepted) ?? 0, rej = num(d.sharesRejected) ?? 0;
     const rr = acc + rej ? rej/(acc+rej)*100 : 0;
     const rcls = rr >= 5 ? "hot" : rr >= 2 ? "warn" : "ok";
@@ -372,8 +381,8 @@ async function pollMiners(){
       <td>${esc(d.hostname || x.m.name)}</td>
       <td class="ip hideSm">${esc(x.m.ip)}</td>
       <td><b>${th != null ? f(th,2) : "—"}</b> TH/s</td>
-      <td class="${tc}">${t != null ? f(t,0) + " °C" : "—"}${vt != null ? ` · VR ${f(vt,0)}` : ""}</td>
-      <td class="${rcls}">${acc + rej ? f(rr,1) + " %" : "—"}</td>
+      <td><span class="${tempClass(t, 65, 70)}">${t != null ? f(t,0) + " °C" : "okänd"}</span> · <span class="${tempClass(vt, 75, 80)}">VR ${vt != null ? f(vt,0) : "okänd"}</span></td>
+      <td class="${acc + rej ? rcls : ""}">${acc + rej ? f(rr,1) + " %" : "—"}</td>
       <td><span class="dot" style="color:var(--green)"></span>online</td>
     </tr>`;
   }).join("");
@@ -424,7 +433,8 @@ async function saveCfg(ev){
 }
 async function restart(){
   if (!confirm("Starta om minern nu?")) return;
-  try { await fetch(`http://${IP}/api/system/restart`, { method:"POST" }); $("cfgMsg").textContent = "Startar om…"; } catch { $("cfgMsg").textContent = "Startar om…"; }
+  try { const r = await fetch(`http://${IP}/api/system/restart`, { method:"POST" }); $("cfgMsg").textContent = r.ok ? "Startar om…" : "Minern nekade omstart (HTTP " + r.status + ")."; }
+  catch { $("cfgMsg").textContent = "Inget svar på omstarten. Vänta en minut och kontrollera drifttiden."; }
 }
 
 const FREQS = [490,525,550,575,600,625,650,675,700], VOLTS = [1100,1150,1200,1250,1300,1350];
@@ -463,21 +473,35 @@ function resetDefaults(){
   F().elements.autofanspeed.checked = true;
   $("cfgMsg").textContent = "Standardvärden ifyllda (490 MHz / 1200 mV). Tryck 'Spara på minern' för att tillämpa.";
 }
+const WWW_SIZE = 3145728; // www-partitionen, exakt
 async function unlockUpdate(){
-  try { await fetch(`http://${IP}/api/system/up?t=10000000000&h=a35c10236a94a11a5f161f8081e5bf92`, { cache:"no-store" }); } catch {}
+  const r = await fetch(`http://${IP}/api/system/up?t=10000000000&h=a35c10236a94a11a5f161f8081e5bf92`, { cache:"no-store" });
+  if (!r.ok) throw new Error("HTTP " + r.status);
 }
+let uploading = false;
 async function uploadBin(inputId, url, msgId, isApp){
-  const file = $(inputId).files[0];
-  if (!file){ $(msgId).textContent = "Välj en .bin först"; return; }
-  const head = new Uint8Array(await file.slice(0,1).arrayBuffer());
-  if (isApp && head[0] !== 0xE9){ $(msgId).textContent = "Inte en ESP32-appimage (ska börja med 0xE9)"; return; }
-  if (!confirm(`Ladda upp ${file.name} (${(file.size/1024).toFixed(0)} KB)?${isApp ? " Minern startar om." : ""}`)) return;
-  $(msgId).textContent = "Låser upp…"; await unlockUpdate();
-  $(msgId).textContent = "Laddar upp…";
+  const msg = t => { $(msgId).textContent = t; };
+  if (uploading) return;
+  uploading = true; // före första await, så att två tryck aldrig ger två uppladdningar
+  const knappar = ["btnFw", "btnWww2", "btnRestart"].map($);
+  knappar.forEach(k => { k.disabled = true; });
   try {
-    const r = await fetch(`http://${IP}${url}`, { method:"POST", headers:{"Content-Type":"application/octet-stream"}, body:file });
-    $(msgId).textContent = r.ok ? ("Klart." + (isApp ? " Minern startar om." : " Ladda om sidan om en stund.")) : "Fel: " + await r.text();
-  } catch { $(msgId).textContent = "Uppladdat (minern kan starta om)."; }
+  const file = $(inputId).files[0];
+  if (!file){ msg("Välj en .bin först"); return; }
+  const head = new Uint8Array(await file.slice(0,1).arrayBuffer());
+  if (isApp && head[0] !== 0xE9){ msg("Inte en ESP32-appimage (ska börja med 0xE9)"); return; }
+  if (!isApp && file.size !== WWW_SIZE){ msg(`Fel storlek för webbgränssnittet: ${file.size} byte, ska vara ${WWW_SIZE}. Inget är skickat.`); return; }
+  if (!confirm(`Ladda upp ${file.name} (${(file.size/1024).toFixed(0)} KB)?${isApp ? " Minern startar om." : ""}`)) return;
+    msg("Låser upp…");
+    try { await unlockUpdate(); } catch (e) { msg("Upplåsningen misslyckades (" + e.message + "). Inget är skickat."); return; }
+    msg("Laddar upp…");
+    let r;
+    try { r = await fetch(`http://${IP}${url}`, { method:"POST", headers:{"Content-Type":"application/octet-stream"}, body:file }); }
+    catch { msg("Okänt resultat: förbindelsen bröts under uppladdningen. Stäng inte av strömmen. Vänta en minut och kontrollera att minern svarar och vilken version den visar."); return; }
+    if (!r.ok){ msg("Fel: minern nekade filen (HTTP " + r.status + "). " + (await r.text().catch(() => "")).slice(0, 200)); return; }
+    msg("Minern tog emot filen." + (isApp ? " Den startar om. Kontrollera versionen när den svarar igen." : " Ladda om sidan om en stund."));
+  } catch (e) { msg("Filen gick inte att läsa (" + e.message + "). Inget är skickat."); }
+  finally { uploading = false; knappar.forEach(k => { k.disabled = false; }); }
 }
 if (ON_DEVICE) {
   $("roHint").textContent = "Ändringar sparas direkt på minern.";

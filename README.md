@@ -85,6 +85,12 @@ firmware's `/recovery` page, so only use known-good builds.
 
 ## Safety
 
+- The shell scripts stop if the unlock is refused, never report success unless the
+  miner accepted the file, and say **unknown result** if the connection breaks.
+  The `.bat` versions do not have these checks yet.
+- `www-neon.bin` in this repo was built before the latest changes in `ui/neon-ui.html`.
+  Rebuild it with `build/build-www.sh` to get them.
+- Tests against a fake miner on 127.0.0.1: `python3 test/test_bg02.py`.
 - Flashing the **UI** (`www`) never touches the mining app or its thermal /
   over-current protection — it only swaps the web page.
 - The firmware's protection (over-temp / over-current throttle) is left intact and

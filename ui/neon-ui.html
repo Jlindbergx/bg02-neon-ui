@@ -101,6 +101,7 @@ button.sm{padding:6px 12px;font-size:13px}
     <select id="interval"><option value="2000">2 s</option><option value="5000" selected>5 s</option><option value="10000">10 s</option><option value="30000">30 s</option></select>
     <button id="btnSave">Spara</button>
   </div>
+  <div class="row"><span>Aggregator-URL (multi-miner, valfritt)</span><input type="text" id="aggUrl" size="26" spellcheck="false" placeholder="http://192.168.0.7:8787"><button id="btnAgg">Spara</button></div>
   <p class="hint" id="roHint">Fristående läge: dashboarden läser bara. Inställningar kan ändras när sidan öppnas från minern.</p>
   <form id="cfgForm" class="hide-off" style="margin-top:14px">
     <div class="label">Pool</div>
@@ -349,10 +350,22 @@ async function fetchMiner(m){
   } catch { clearTimeout(to); return { m, ok:false }; }
 }
 let minersBusy = false; // en miner som inte svarar tar 3,5 s, längre än kortaste intervallet
+async function readMiners(){
+  const agg = (store.get("agg", "") || "").trim();
+  if (agg){
+    const ctrl = new AbortController(); const to = setTimeout(() => ctrl.abort(), 6000); // samlaren väntar själv 3 s på tysta minrar
+    try {
+      const r = await fetch(agg.replace(/\/+$/, "") + "/all", { cache:"no-store", signal: ctrl.signal });
+      const arr = r.ok ? await r.json() : null;
+      if (Array.isArray(arr)) return arr.map(x => ({ m: { name: x?.name, ip: x?.ip }, ok: !!(x?.ok && x.info), d: x?.info }));
+    } catch {} finally { clearTimeout(to); }
+  }
+  return Promise.all(MINERS.map(fetchMiner));
+}
 async function pollMiners(){
   if (minersBusy) return;
   minersBusy = true;
-  let res; try { res = await Promise.all(MINERS.map(fetchMiner)); } finally { minersBusy = false; }
+  let res; try { res = await readMiners(); } finally { minersBusy = false; }
   let total = 0, any = false;
   $("minersBody").innerHTML = res.map(x => {
     if (!x.ok) return `<tr><td>${esc(x.m.name)}</td><td class="ip hideSm">${esc(x.m.ip)}</td><td>—</td><td>—</td><td>—</td><td><span class="dot" style="color:var(--red)"></span>offline</td></tr>`;
@@ -533,6 +546,8 @@ loadDifficulty();
 
 $("ip").value = IP; $("interval").value = String(INTERVAL);
 $("btnSettings").onclick = () => $("settings").classList.toggle("open");
+$("aggUrl").value = store.get("agg", "");
+$("btnAgg").onclick = () => { store.set("agg", $("aggUrl").value.trim()); $("btnAgg").textContent = "Sparat ✓"; setTimeout(() => $("btnAgg").textContent = "Spara", 1500); pollMiners(); };
 $("btnSave").onclick = () => {
   const v = $("ip").value.trim().replace(/^https?:\/\//,"").replace(/\/.*$/,"");
   if (!/^[a-z0-9.\-]+(:\d+)?$/i.test(v)) { alert("Ogiltig IP-adress"); return; }

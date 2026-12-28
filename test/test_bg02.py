@@ -1,6 +1,6 @@
 """Provar sidan och skripten mot en låtsasminer på 127.0.0.1. Kontaktar aldrig en riktig miner.
 Kräver Python 3, playwright med Chromium, bash och curl. Kör: python3 test/test_bg02.py"""
-import http.server,json,os,pathlib,subprocess,sys,tempfile,threading
+import http.server,json,os,pathlib,subprocess,sys,tempfile,threading,time
 from playwright.sync_api import sync_playwright
 R=pathlib.Path(__file__).resolve().parent.parent;fel=0;antal=0
 def ok(t,v,x=''):
@@ -63,12 +63,12 @@ with tempfile.TemporaryDirectory() as T:
     os.environ['KORT']='1';k,u=sh('build/build-www.sh',R/'ui/neon-ui.html',T/'ut.bin',gen,cwd=T);ok('bygget: fel storlek ger felkod',k!=0,(k,u))
     # sidan
     with sync_playwright() as p:
-        b=p.chromium.launch();js=[];FARM={};fragor=[]
+        b=p.chromium.launch();js=[];FARM={};SAM=[]
         # Sidan har hemmanätets adresser inskrivna. Allt utom låtsasminern stoppas här, så att provet aldrig når en riktig miner.
         def vag(r):
             u=r.request.url
-            if u.startswith(f'http://{IP}/'):return r.continue_()
-            fragor.append(u);v=FARM.get(u.split('/')[2])
+            if u.startswith((f'http://{IP}/',*SAM)):return r.continue_()
+            v=FARM.get(u.split('/')[2])
             r.abort() if v is None else r.fulfill(status=200,headers={'access-control-allow-origin':'*'},content_type='application/json',body=json.dumps(v))
         def sida(**k):
             ny(**k);g=b.new_page();g.route('**/*',vag);g.on('pageerror',lambda e:js.append(str(e)));g.on('dialog',lambda d:d.accept());g.goto(f'http://{IP}/');g.wait_for_function("document.getElementById('conn').textContent.includes('Ansluten')");return g
@@ -89,6 +89,16 @@ with tempfile.TemporaryDirectory() as T:
             r,s=oversikt(bg={'chipTemp':v,'vrTemp':v},ax={'temp':v,'vrTemp':v});ok(f'översikt: temperatur {v!r} är okänd, inte grön',all(x[0].count('okänd')==2 and 'class="ok"' not in x[1] for x in r[:2]),r[:2])
         g=sida(svar={'sharesAccepted':0,'sharesRejected':0});ok('pool utan andelar kallas inte frisk','frisk' not in g.inner_text('#poolInfo') and 'okänd' in g.inner_text('#poolInfo'));g.close()
         g=sida(svar={'sharesAccepted':1000,'sharesRejected':1});ok('pool med låg avvisning är frisk','frisk' in g.inner_text('#poolInfo'));g.close()
+        # samlaren svarar först efter drygt 3 s när en miner är tyst
+        class A(http.server.BaseHTTPRequestHandler):
+            def log_message(s,*a):pass
+            def do_GET(s):
+                time.sleep(3.3);v=json.dumps([{'name':'Via samlaren','ip':'10.0.0.1','ok':True,'info':BAS},{'name':'Tom','ip':'10.0.0.2','ok':True,'info':None},{'name':'Tyst','ip':'10.0.0.3','ok':False}]).encode()
+                try:s.send_response(200);s.send_header('access-control-allow-origin','*');s.send_header('content-length',str(len(v)));s.end_headers();s.wfile.write(v)
+                except OSError:pass
+        sam=http.server.ThreadingHTTPServer(('127.0.0.1',0),A);threading.Thread(target=sam.serve_forever,daemon=True).start();SAM.append('http://127.0.0.1:%d'%sam.server_port)
+        g=sida();g.evaluate("u=>{document.getElementById('aggUrl').value=u;store.set('agg',u);clearInterval(timer)}",SAM[0]);g.wait_for_function("!minersBusy");g.evaluate("pollMiners()");r=g.inner_text('#minersBody')
+        ok('samlaren: långsamt svar används, tom rad blir offline','Via samlaren' in r and r.count('offline')==2,r);g.close();sam.shutdown();sam.server_close()
         def ladda(fil,falt='wwwFile',knapp='btnWww2',ut='wwwMsg',**k):
             g=sida(**k);L.logg=[];g.evaluate("document.querySelectorAll('details').forEach(d=>d.open=true)");g.set_input_files('#'+falt,str(fil));g.evaluate(f"document.getElementById('{knapp}').click()");g.wait_for_function(f"(t=>t&&!/…$/.test(t))(document.getElementById('{ut}').textContent)");t=g.text_content('#'+ut);g.close();return t,L.logg
         t,l=ladda(www);ok('sidan: lyckad uppladdning',t.startswith('Minern tog emot') and l==['upp','OTAWWW'],(t,l))

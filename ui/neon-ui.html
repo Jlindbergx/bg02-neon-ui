@@ -188,11 +188,15 @@ let timer = null, fails = 0;
 let lastUptime = null, lastSessBest = null;
 const hist = []; const HIST_MAX = 720; let peak = 0;
 
-const num = v => Number.isFinite(Number(v)) ? Number(v) : null;
+// Saknat värde är inte noll: null, tom text och ja/nej ger null.
+const num = v => (typeof v === "number" || (typeof v === "string" && v.trim() !== "")) && Number.isFinite(Number(v)) ? Number(v) : null;
+// Firmware svarar 0 eller negativt när en givare saknas. Det och orimligt höga värden visas som okänt, aldrig som grönt.
+const temp = v => { const t = num(v); return t != null && t > 0 && t <= 150 ? t : null; };
+const chipCount = v => Math.max(0, Math.min(64, Math.floor(num(v) ?? 0)));
 const f = (v, d=1) => v == null ? "—" : v.toFixed(d);
 const esc = s => String(s ?? "—").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function dur(s){ s = Math.floor(s||0); const d = Math.floor(s/86400), h = Math.floor(s%86400/3600), m = Math.floor(s%3600/60); return d ? `${d} d ${h} h` : h ? `${h} h ${m} min` : `${m} min`; }
-function tempClass(t, warn, hot){ return t == null ? "" : t >= hot ? "hot" : t >= warn ? "warn" : "ok"; }
+function tempClass(t, warn, hot){ return t == null ? "warn" : t >= hot ? "hot" : t >= warn ? "warn" : "ok"; }
 function meter(el, pct, cls){ el.style.width = Math.max(0, Math.min(100, pct)) + "%"; el.style.background = cls === "hot" ? "var(--red)" : cls === "warn" ? "var(--orange)" : "linear-gradient(90deg,var(--cyan),var(--pink))"; }
 function setVal(id, v, unit, cls){ const el = $(id); el.innerHTML = v === "—" ? "—" : `${v}<span class="u">${unit}</span>`; el.className = "val " + (cls||""); }
 function maskUser(u){ if (!u) return "—"; const [addr, worker] = String(u).split("."); const a = addr.length > 14 ? addr.slice(0,6) + "…" + addr.slice(-4) : addr; return worker ? `${a}.${worker}` : a; }
@@ -232,18 +236,18 @@ function render(d){
   $("acc").textContent = acc.toLocaleString("sv-SE"); $("rej").textContent = rej.toLocaleString("sv-SE");
   $("rejPct").textContent = acc + rej ? f(rej/(acc+rej)*100,2) + " % avvisade" : "—";
 
-  const det = num(d.asicDetected) ?? 0, cnt = num(d.asicCount) ?? 0;
+  const det = chipCount(d.asicDetected), cnt = chipCount(d.asicCount);
   $("chips").innerHTML = Array.from({length: Math.max(cnt, det, 1)}, (_, i) => `<span class="${i < det ? "on" : ""}">${i+1}</span>`).join("");
   $("asicTxt").innerHTML = `${det} av ${cnt} × ${esc(d.ASICModel)} detekterade` + (det < cnt ? ` · <span class="hot">${cnt-det} saknas</span>` : "");
 
   setVal("power", pw == null ? "—" : f(pw,1), "W");
   $("vin").textContent = num(d.voltage) != null ? `Inspänning ${f(num(d.voltage)/1000,2)} V` : "—";
 
-  const ct = num(d.chipTemp), vt = num(d.vrTemp), bt = num(d.temp);
+  const ct = temp(d.chipTemp), vt = temp(d.vrTemp), bt = temp(d.temp);
   const cc = tempClass(ct, 65, 70), vc = tempClass(vt, 75, 80), bc = tempClass(bt, 55, 65);
-  setVal("chipT", ct == null ? "—" : f(ct,1), "°C", cc); meter($("mChip"), (ct??0)/80*100, cc);
-  setVal("vrT", vt == null ? "—" : f(vt,0), "°C", vc); meter($("mVr"), (vt??0)/90*100, vc);
-  setVal("boardT", bt == null ? "—" : f(bt,0), "°C", bc);
+  setVal("chipT", ct == null ? "okänd" : f(ct,1), ct == null ? "" : "°C", cc); meter($("mChip"), (ct??0)/80*100, cc);
+  setVal("vrT", vt == null ? "okänd" : f(vt,0), vt == null ? "" : "°C", vc); meter($("mVr"), (vt??0)/90*100, vc);
+  setVal("boardT", bt == null ? "okänd" : f(bt,0), bt == null ? "" : "°C", bc);
   $("overheat").innerHTML = d.overheat_mode ? `<span class="hot">Överhettningsläge aktivt</span>` : "Överhettningsläge av";
 
   const fp = num(d.fanspeed), fr = num(d.fanrpm);
@@ -343,7 +347,8 @@ async function saveCfg(ev){
 }
 async function restart(){
   if (!confirm("Starta om minern nu?")) return;
-  try { await fetch(`http://${IP}/api/system/restart`, { method:"POST" }); $("cfgMsg").textContent = "Startar om…"; } catch { $("cfgMsg").textContent = "Startar om…"; }
+  try { const r = await fetch(`http://${IP}/api/system/restart`, { method:"POST" }); $("cfgMsg").textContent = r.ok ? "Startar om…" : "Minern nekade omstart (HTTP " + r.status + ")."; }
+  catch { $("cfgMsg").textContent = "Inget svar på omstarten. Vänta en minut och kontrollera drifttiden."; }
 }
 
 const FREQS = [490,525,550,575,600,625,650,675,700], VOLTS = [1100,1150,1200,1250,1300,1350];
@@ -382,21 +387,32 @@ function resetDefaults(){
   F().elements.autofanspeed.checked = true;
   $("cfgMsg").textContent = "Standardvärden ifyllda (490 MHz / 1200 mV). Tryck 'Spara på minern' för att tillämpa.";
 }
+const WWW_SIZE = 3145728; // www-partitionen, exakt
 async function unlockUpdate(){
-  try { await fetch(`http://${IP}/api/system/up?t=10000000000&h=a35c10236a94a11a5f161f8081e5bf92`, { cache:"no-store" }); } catch {}
+  const r = await fetch(`http://${IP}/api/system/up?t=10000000000&h=a35c10236a94a11a5f161f8081e5bf92`, { cache:"no-store" });
+  if (!r.ok) throw new Error("HTTP " + r.status);
 }
+let uploading = false;
 async function uploadBin(inputId, url, msgId, isApp){
+  const msg = t => { $(msgId).textContent = t; };
+  if (uploading) return;
   const file = $(inputId).files[0];
-  if (!file){ $(msgId).textContent = "Välj en .bin först"; return; }
+  if (!file){ msg("Välj en .bin först"); return; }
   const head = new Uint8Array(await file.slice(0,1).arrayBuffer());
-  if (isApp && head[0] !== 0xE9){ $(msgId).textContent = "Inte en ESP32-appimage (ska börja med 0xE9)"; return; }
+  if (isApp && head[0] !== 0xE9){ msg("Inte en ESP32-appimage (ska börja med 0xE9)"); return; }
+  if (!isApp && file.size !== WWW_SIZE){ msg(`Fel storlek för webbgränssnittet: ${file.size} byte, ska vara ${WWW_SIZE}. Inget är skickat.`); return; }
   if (!confirm(`Ladda upp ${file.name} (${(file.size/1024).toFixed(0)} KB)?${isApp ? " Minern startar om." : ""}`)) return;
-  $(msgId).textContent = "Låser upp…"; await unlockUpdate();
-  $(msgId).textContent = "Laddar upp…";
+  uploading = true;
   try {
-    const r = await fetch(`http://${IP}${url}`, { method:"POST", headers:{"Content-Type":"application/octet-stream"}, body:file });
-    $(msgId).textContent = r.ok ? ("Klart." + (isApp ? " Minern startar om." : " Ladda om sidan om en stund.")) : "Fel: " + await r.text();
-  } catch { $(msgId).textContent = "Uppladdat (minern kan starta om)."; }
+    msg("Låser upp…");
+    try { await unlockUpdate(); } catch (e) { msg("Upplåsningen misslyckades (" + e.message + "). Inget är skickat."); return; }
+    msg("Laddar upp…");
+    let r;
+    try { r = await fetch(`http://${IP}${url}`, { method:"POST", headers:{"Content-Type":"application/octet-stream"}, body:file }); }
+    catch { msg("Okänt resultat: förbindelsen bröts under uppladdningen. Stäng inte av strömmen. Vänta en minut och kontrollera att minern svarar och vilken version den visar."); return; }
+    if (!r.ok){ msg("Fel: minern nekade filen (HTTP " + r.status + "). " + (await r.text().catch(() => "")).slice(0, 200)); return; }
+    msg("Minern tog emot filen." + (isApp ? " Den startar om. Kontrollera versionen när den svarar igen." : " Ladda om sidan om en stund."));
+  } finally { uploading = false; }
 }
 if (ON_DEVICE) {
   $("roHint").textContent = "Ändringar sparas direkt på minern.";

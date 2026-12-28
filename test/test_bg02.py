@@ -1,0 +1,84 @@
+"""Provar sidan och skripten mot en låtsasminer på 127.0.0.1. Kontaktar aldrig en riktig miner.
+Kräver Python 3, playwright med Chromium, bash och curl. Kör: python3 test/test_bg02.py"""
+import http.server,json,os,pathlib,subprocess,sys,tempfile,threading
+from playwright.sync_api import sync_playwright
+R=pathlib.Path(__file__).resolve().parent.parent;fel=0;antal=0
+def ok(t,v,x=''):
+    global fel,antal
+    antal+=1;fel+=not v;print(('OK   ' if v else 'FEL  ')+t,'' if v else x)
+BAS=dict(frequency=490,coreVoltage=1200,coreVoltageActual=1190,hashRate=4000,avgHashRate=3900,chipTemp=55.5,vrTemp=60,temp=40,power=90,fanspeed=50,fanrpm=3000,sharesAccepted=10,sharesRejected=1,asicDetected=9,asicCount=9,ASICModel='BM1368',uptimeSeconds=600,version='v1',stratumUser='hemligadress.w1',stratumURL='x',stratumPort=1)
+class L:upp=200;ota=200;svar={};logg=[];ny=None;dod=False
+class M(http.server.BaseHTTPRequestHandler):
+    def log_message(s,*a):pass
+    def ut(s,k,b=b'',t='application/json'):
+        s.send_response(k);s.send_header('content-type',t);s.send_header('content-length',str(len(b)));s.end_headers();s.wfile.write(b)
+    def do_GET(s):
+        p=s.path.split('?')[0]
+        if p=='/':return s.ut(200,(R/'ui/neon-ui.html').read_bytes(),'text/html; charset=utf-8')
+        if p=='/api/system/info':
+            if L.dod:return s.ut(503)
+            return s.ut(200,json.dumps({**BAS,**L.svar}).encode())
+        if p=='/api/system/up':L.logg.append('upp');return s.ut(L.upp)
+        s.ut(404)
+    def do_POST(s):
+        n=int(s.headers.get('content-length') or 0);p=s.path
+        if p=='/api/system/restart':
+            L.logg.append('omstart')
+            if L.ny=='dod':L.dod=True
+            elif L.ny:L.svar={**L.svar,'version':L.ny}
+            return s.ut(200)
+        L.logg.append(p.split('/')[-1])
+        if L.ota=='bryt':s.rfile.read(min(n,65536));s.connection.close();return
+        while n>0:n-=len(s.rfile.read(min(n,1<<20)))
+        s.ut(L.ota,b'svar fran minern')
+srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),M);srv.handle_error=lambda *a:None
+threading.Thread(target=srv.serve_forever,daemon=True).start();IP='127.0.0.1:%d'%srv.server_port
+def ny(**k):
+    L.upp=L.ota=200;L.svar={};L.logg=[];L.ny=None;L.dod=False
+    for a,b in k.items():setattr(L,a,b)
+def sh(f,*a,inp='',cwd=None):
+    r=subprocess.run(['bash',str(R/f),*map(str,a)],input=inp,capture_output=True,text=True,cwd=cwd,env={**os.environ,'BG02_WAIT':'0.1','no_proxy':'127.0.0.1','NO_PROXY':'127.0.0.1'},timeout=120);return r.returncode,r.stdout+r.stderr
+with tempfile.TemporaryDirectory() as T:
+    T=pathlib.Path(T);www=T/'www.bin';www.write_bytes(b'\0'*3145728);kort=T/'kort.bin';kort.write_bytes(b'\0'*1000);app=T/'app.bin';app.write_bytes(b'\xe9'+b'\0'*5000)
+    # skripten
+    ny();k,u=sh('tools/flash-ui.sh',IP,www);ok('flash-ui lyckas',k==0 and L.logg==['upp','OTAWWW'] and 'accepted' in u,(k,u,L.logg))
+    ny(upp=403);k,u=sh('tools/flash-ui.sh',IP,www);ok('flash-ui: nekad upplåsning stoppar före uppladdning',k==1 and L.logg==['upp'],(k,u,L.logg))
+    ny(ota=500);k,u=sh('tools/flash-ui.sh',IP,www);ok('flash-ui: nekad fil visas som fel',k==1 and 'FAILED' in u and 'accepted' not in u,(k,u))
+    ny(ota='bryt');k,u=sh('tools/flash-ui.sh',IP,www);ok('flash-ui: avbrott visas som okänt',k==2 and 'UNKNOWN' in u and 'accepted' not in u,(k,u))
+    ny();k,u=sh('tools/flash-ui.sh',IP,kort);ok('flash-ui: fel storlek skickas aldrig',k==1 and L.logg==[],(k,u,L.logg))
+    ny(ny='v2');k,u=sh('tools/flash-firmware.sh',IP,app,inp='YES\n');ok('flash-firmware lyckas och visar ny version',k==0 and L.logg==['upp','OTA','omstart'] and 'now: v2' in u,(k,u,L.logg))
+    ny();k,u=sh('tools/flash-firmware.sh',IP,app,inp='YES\n');ok('flash-firmware: samma version sägs ut',k==0 and 'same version' in u,(k,u))
+    ny(upp=403);k,u=sh('tools/flash-firmware.sh',IP,app,inp='YES\n');ok('flash-firmware: nekad upplåsning stoppar',k==1 and L.logg==['upp'],(k,u,L.logg))
+    ny(ota=500);k,u=sh('tools/flash-firmware.sh',IP,app,inp='YES\n');ok('flash-firmware: nekad fil ger ingen omstart',k==1 and 'omstart' not in L.logg and 'FAILED' in u,(k,u,L.logg))
+    ny(ota='bryt');k,u=sh('tools/flash-firmware.sh',IP,app,inp='YES\n');ok('flash-firmware: avbrott ger okänt och ingen omstart',k==2 and 'omstart' not in L.logg and 'UNKNOWN' in u,(k,u,L.logg))
+    ny(ny='dod');k,u=sh('tools/flash-firmware.sh',IP,app,inp='YES\n');ok('flash-firmware: minern kommer inte tillbaka',k==2 and 'not come back' in u,(k,u))
+    ny();k,u=sh('tools/flash-firmware.sh',IP,app,inp='nej\n');ok('flash-firmware: utan YES händer inget',k==1 and L.logg==[],(k,u,L.logg))
+    ny();k,u=sh('tools/status.sh',IP,cwd=T);ok('status visar värden och skriver ingen fil',k==0 and '55.5 C' in u and 'hemligadress' not in u and not (T/'status-raw.json').exists(),(k,u))
+    ny(svar={'chipTemp':0,'vrTemp':None});k,u=sh('tools/status.sh',IP,cwd=T);ok('status: saknad givare är okänd',k==0 and u.count('unknown')==2,(k,u))
+    ny(dod=True);k,u=sh('tools/status.sh',IP,cwd=T);ok('status: inget svar ger fel',k==1,(k,u))
+    # bygget, med ett låtsasverktyg i stället för esp-idf
+    gen=T/'gen.py';gen.write_text("import sys,os\nn=int(sys.argv[1],16)\nassert os.listdir(sys.argv[2])==['index.html.gz']\nopen(sys.argv[3],'wb').write(b'0'*(n-int(os.environ.get('KORT','0'))))\n")
+    (T/'wwwroot').mkdir();(T/'wwwroot/eget').write_text('x')
+    k,u=sh('build/build-www.sh',R/'ui/neon-ui.html',T/'ut.bin',gen,cwd=T);ok('bygget rör inte en befintlig mapp wwwroot',k==0 and (T/'wwwroot/eget').exists(),(k,u))
+    os.environ['KORT']='1';k,u=sh('build/build-www.sh',R/'ui/neon-ui.html',T/'ut.bin',gen,cwd=T);ok('bygget: fel storlek ger felkod',k!=0,(k,u))
+    # sidan
+    with sync_playwright() as p:
+        b=p.chromium.launch();js=[]
+        def sida(**k):
+            ny(**k);g=b.new_page();g.on('pageerror',lambda e:js.append(str(e)));g.on('dialog',lambda d:d.accept());g.goto(f'http://{IP}/');g.wait_for_function("document.getElementById('conn').textContent.includes('Ansluten')");return g
+        g=sida();ok('normala temperaturer är gröna',g.inner_text('#chipT').startswith('55.5') and 'ok' in g.get_attribute('#chipT','class'));g.close()
+        for v in (0,None,'',-1,-127,True,999,'fel'):
+            g=sida(svar={'chipTemp':v,'vrTemp':v,'temp':v});r=[(g.inner_text('#'+i),g.get_attribute('#'+i,'class')) for i in('chipT','vrT','boardT')];ok(f'temperatur {v!r} visas som okänd, inte grön',all(a=='okänd' and 'ok' not in c.split() for a,c in r),r);g.close()
+        g=sida(svar={'chipTemp':95});ok('hög temperatur är fortfarande röd','hot' in g.get_attribute('#chipT','class'));g.close()
+        g=sida(svar={'asicCount':10**7,'asicDetected':-5});ok('orimligt antal kretsar begränsas',g.locator('#chips span').count()==64);g.close()
+        def ladda(fil,falt='wwwFile',knapp='btnWww2',ut='wwwMsg',**k):
+            g=sida(**k);L.logg=[];g.evaluate("document.querySelectorAll('details').forEach(d=>d.open=true)");g.set_input_files('#'+falt,str(fil));g.evaluate(f"document.getElementById('{knapp}').click()");g.wait_for_function(f"(t=>t&&!/…$/.test(t))(document.getElementById('{ut}').textContent)");t=g.text_content('#'+ut);g.close();return t,L.logg
+        t,l=ladda(www);ok('sidan: lyckad uppladdning',t.startswith('Minern tog emot') and l==['upp','OTAWWW'],(t,l))
+        t,l=ladda(www,upp=403);ok('sidan: nekad upplåsning stoppar',l==['upp'] and 'Inget är skickat' in t,(t,l))
+        t,l=ladda(www,ota=500);ok('sidan: nekad fil visas som fel',t.startswith('Fel'),(t,l))
+        t,l=ladda(www,ota='bryt');ok('sidan: avbrott visas som okänt, inte uppladdat',t.startswith('Okänt'),(t,l))
+        t,l=ladda(kort);ok('sidan: fel storlek skickas aldrig',l==[] and 'Fel storlek' in t,(t,l))
+        t,l=ladda(app,'fwFile','btnFw','fwMsg',ota='bryt');ok('sidan: avbruten firmware visas som okänd',t.startswith('Okänt'),(t,l))
+        t,l=ladda(app,'fwFile','btnFw','fwMsg');ok('sidan: firmware tas emot',t.startswith('Minern tog emot') and l==['upp','OTA'],(t,l))
+        ok('inga JS-fel',not js,js);b.close()
+srv.shutdown();print(f'{antal-fel} av {antal} godkända');sys.exit(bool(fel))

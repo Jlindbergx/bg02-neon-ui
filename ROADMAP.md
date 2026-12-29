@@ -12,12 +12,12 @@ current build.
 | **More / configurable LCD pages** | Add or reorder on-device screens (e.g. a pool page, a profit page). |
 | **Multi-language UI** | English, Chinese, Swedish — selectable. |
 | **Fleet view** | Monitor and control several BG02s from one page (overview exists; this adds control). |
-| **Alerts** | Overheat / offline / high-reject warnings, with optional webhook or push. |
 | **History charts** | Hashrate and temperature over time, stored on the miner. |
 | **One-click vendor restore** | Return to the original Magicminer firmware/UI from the dashboard. |
 | **Auto update-check** | The UI notices when a newer build is available. |
 
 Current build (shipped): 3-page neon LCD with live data, neon web dashboard
 with multi-miner overview, reject-rate warning, safe one-tap performance modes
-(Eco / Rec. / Boost), live log, and network OTA flash tools. Mining firmware
+(Eco / Rec. / Boost), live log, safety alerts (overheat / offline / high-reject /
+fallback-pool, with optional desktop notifications), and network OTA flash tools. Mining firmware
 and the factory recovery partition are untouched.

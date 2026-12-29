@@ -456,6 +456,7 @@ let timer = null, fails = 0;
 let lastUptime = null, lastSessBest = null;
 const hist = []; const HIST_MAX = 720; let peak = 0;
 let lastLatency = null, lastData = null, netDiff = null;
+let isBG02 = true;   // auto-detected per device; gates BG02-specific tuning
 
 const num = v => Number.isFinite(Number(v)) ? Number(v) : null;
 const f = (v, d=1) => v == null ? "—" : v.toFixed(d);
@@ -511,7 +512,7 @@ function render(d){
   setVal("power", pw == null ? "—" : f(pw,1), "W");
   $("vin").textContent = num(d.voltage) != null ? t("input_voltage", f(num(d.voltage)/1000,2)) : "—";
 
-  const ct = num(d.chipTemp), vt = num(d.vrTemp), bt = num(d.temp);
+  const ct = num(d.chipTemp) ?? num(d.temp), vt = num(d.vrTemp), bt = num(d.temp);
   const cc = tempClass(ct, 65, 70), vc = tempClass(vt, 75, 80), bc = tempClass(bt, 55, 65);
   setVal("chipT", ct == null ? "—" : f(ct,1), "°C", cc); meter($("mChip"), (ct??0)/80*100, cc);
   setVal("vrT", vt == null ? "—" : f(vt,0), "°C", vc); meter($("mVr"), (vt??0)/90*100, vc);
@@ -529,9 +530,15 @@ function render(d){
   $("tuneNow").textContent = (cf != null && cv != null) ? `${cf} MHz · ${cv} mV` : "—";
   document.querySelectorAll("#tuneBtns button").forEach(b => b.classList.toggle("active", +b.dataset.f === cf && +b.dataset.v === cv));
 
-  $("ver").textContent = `${d.minerModel ?? "BG02"} · ${d.version ?? "—"}`;
+  $("ver").textContent = `${d.minerModel ?? d.ASICModel ?? "Miner"} · ${d.version ?? "—"}`;
+  const model = String(d.minerModel || d.boardVersion || d.ASICModel || "");
+  isBG02 = /bg0?2|magicminer/i.test(model + " " + (d.hostname || "")) || d.neonosVendorPartition !== undefined;
   if (d.neonosVendorPartition !== undefined)
     $("tagline").textContent = `MAGICMINER BG02 // NEONOS · boot ${d.neonosBootCount}/${d.neonosBootLimit} · ${d.neonosVendorPartition || "—"} ${d.neonosVendorVersion || ""}`;
+  else
+    $("tagline").textContent = `${(model || "AXEOS").toUpperCase()} // NEONOS`;
+  { const tc = $("tuneCard"); if (tc) tc.style.display = isBG02 ? "" : "none"; }
+  { const mr = document.querySelector("[data-i18n='mfr_rec']"); if (mr) mr.style.visibility = isBG02 ? "" : "hidden"; }
   $("sys").textContent = `${d.wifiStatus ?? ""} · ${t("mem")} ${num(d.freeHeap) != null ? Math.round(num(d.freeHeap)/1024) + " KB" : "—"}${d.allowUpdate === 0 ? " · OTA" : ""}`;
 
   const fb = !!d.isUsingFallbackStratum;
@@ -659,8 +666,10 @@ async function saveCfg(ev){
     body.fallbackStratumPort = vnum("fallbackStratumPort", 1, 65535);
     const freq = e.freqSel.value === "custom" ? parseInt(e.freqCustom.value, 10) : parseInt(e.freqSel.value, 10);
     const volt = e.voltSel.value === "custom" ? parseInt(e.voltCustom.value, 10) : parseInt(e.voltSel.value, 10);
-    if (!Number.isFinite(freq) || freq < 500 || freq > 650) throw new Error(t("freq_range_err"));
-    if (!Number.isFinite(volt) || volt < 1150 || volt > 1300) throw new Error(t("volt_range_err"));
+    const fLo = isBG02 ? 500 : 100, fHi = isBG02 ? 650 : 1200;
+    const vLo = isBG02 ? 1150 : 800, vHi = isBG02 ? 1300 : 1400;
+    if (!Number.isFinite(freq) || freq < fLo || freq > fHi) throw new Error(isBG02 ? t("freq_range_err") : t("range_err", t("frequency"), fLo, fHi));
+    if (!Number.isFinite(volt) || volt < vLo || volt > vHi) throw new Error(isBG02 ? t("volt_range_err") : t("range_err", t("core_voltage"), vLo, vHi));
     body.frequency = freq;
     body.coreVoltage = volt;
     body.autofanspeed = e.autofanspeed.checked ? 1 : 0;

@@ -4,10 +4,24 @@ A neon / Vice-City themed web interface for the **Magicminer BG02** (9 × BM1368
 plus simple tools to flash it to any BG02 **over Wi-Fi / the local network — no
 cable, no serial, no re-flash of the mining firmware.**
 
-Everything here was built and tested on a live BG02. It is meant for Magicminer /
-the vendor to try on their own machines.
+Everything here was built and tested on a live BG02. Free for any BG02 owner to
+use — it only swaps the web UI and (optionally) the colour LCD display. The
+mining firmware and its thermal / over-current protection are untouched, and a
+bad flash always recovers via `/recovery`.
 
 ![NeonOS dashboard for the BG02](docs/screenshots/dashboard.jpg)
+
+## Quick start
+
+1. **Download** this repo (green **Code** button → **Download ZIP**) and unzip it.
+2. **Flash the web UI** — from the unzipped folder, replacing `<miner-ip>` with your BG02's IP:
+   - Windows: `tools\flash-ui.bat <miner-ip> www-neon.bin`
+   - macOS / Linux: `./tools/flash-ui.sh <miner-ip> www-neon.bin`
+3. Wait ~15 s, then open `http://<miner-ip>` in a browser — the neon dashboard is live.
+
+Pick your language (English / Svenska / 中文) and theme in the top-right. Want the
+neon **LCD display** too? Flash `firmware/neonos-bg02-3page.bin` the same way with
+`tools\flash-firmware.bat`. See the sections below for details.
 
 ## What's included
 

@@ -22,12 +22,13 @@ if [ ! -f "$SPIFFSGEN" ]; then
   exit 1
 fi
 
-rm -rf wwwroot && mkdir wwwroot
-gzip -9 -c "$SRC" > wwwroot/index.html.gz
+ROOT=$(mktemp -d); trap 'rm -rf "$ROOT"' EXIT
+gzip -9 -n -c "$SRC" > "$ROOT/index.html.gz"
 
-python3 "$SPIFFSGEN" 0x300000 wwwroot "$OUT" \
+python3 "$SPIFFSGEN" 0x300000 "$ROOT" "$OUT" \
   --page-size 256 --obj-name-len 64 --meta-len 4
 
 SIZE=$(wc -c < "$OUT")
 echo "Built $OUT ($SIZE bytes)."
-[ "$SIZE" = "3145728" ] && echo "Size matches the 3 MB www partition." || echo "NOTE: expected 3145728 bytes."
+if [ "$SIZE" != "3145728" ]; then echo "ERROR: expected 3145728 bytes. Do not flash this file."; exit 1; fi
+echo "Size matches the 3 MB www partition."

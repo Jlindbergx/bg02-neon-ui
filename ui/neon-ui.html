@@ -269,7 +269,7 @@ const L = {
     error:"Error: {0}", open_from_miner:"Open the page from the miner to change mode.",
     preset_confirm:"Switch performance mode to {0} MHz / {1} mV?\n\nThe miner reboots to apply. Its own thermal protection (throttle at 90 °C chip / 95 °C VR) is always active regardless of mode.",
     saving_restart:"Saved – restarting…", restarting_reload:"Restarting… your settings are being applied. Reload the page in ~20 s.",
-    restarting_reload2:"Restarting… reload the page in ~20 s.", restart_confirm:"Restart the miner now?",
+    restart_confirm:"Restart the miner now?",
     freq_range_err:"Frequency must be 500–650 MHz (safe limit)", volt_range_err:"Voltage must be 1150–1300 mV (safe limit)",
     range_err:"{0} must be {1}–{2}", pool_filled:"Pool filled in. Put your wallet address in Worker and press Save to miner.",
     opt_default:" (default)", opt_stable:" (stable peak)", custom_val:"Custom value…",
@@ -277,7 +277,7 @@ const L = {
     choose_bin:"Choose a .bin first", not_esp:"Not an ESP32 app image (must start with 0xE9)",
     upload_confirm:"Upload {0} ({1} KB)?{2}", miner_reboots:" The miner reboots.",
     unlocking:"Unlocking…", uploading:"Uploading…", done_reboot:"Done. The miner reboots.", done_reload:"Done. Reload the page in a moment.",
-    uploaded_maybe:"Uploaded (the miner may restart).",
+    unknown_v:"unknown", unknown_noshares:"unknown, no shares yet", wrong_size:"Wrong size for the web interface: {0} bytes, must be {1}. Nothing was sent.", unlock_failed:"Unlocking failed ({0}). Nothing was sent.", upload_unknown:"Unknown result: the connection was lost during the upload. Do not cut the power. Wait a minute, then check that the miner responds and which version it shows.", upload_refused:"Error: the miner refused the file (HTTP {0}). {1}", file_unreadable:"The file could not be read ({0}). Nothing was sent.", busy_upload:"An upload is in progress. Wait until it is done, then restart.", restart_refused:"The miner refused to restart (HTTP {0}).", restart_unknown:"No response to the restart. Wait a minute and check the uptime.",
     myears:"{0} M years", years:"{0} years", years1:"{0} years", days:"{0} days", hours:"{0} h",
     odds_at:"at {0} TH/s · network {1} T · lottery", needs_internet:"requires internet for the network difficulty",
     invalid_ip:"Invalid IP address", no_notif_support:"This browser does not support notifications.", notif_denied:"Notifications were denied in the browser.",
@@ -341,7 +341,7 @@ const L = {
     error:"Fel: {0}", open_from_miner:"Öppna sidan från minern för att byta läge.",
     preset_confirm:"Byt prestandaläge till {0} MHz / {1} mV?\n\nMinern startar om för att tillämpa. Dess egna temperaturskydd (strypning vid 90 °C chip / 95 °C VR) är alltid aktivt oavsett läge.",
     saving_restart:"Sparat – startar om…", restarting_reload:"Startar om… dina inställningar tillämpas nu. Ladda om sidan om ~20 s.",
-    restarting_reload2:"Startar om… ladda om sidan om ~20 s.", restart_confirm:"Starta om minern nu?",
+    restart_confirm:"Starta om minern nu?",
     freq_range_err:"Frekvens måste vara 500–650 MHz (säker gräns)", volt_range_err:"Spänning måste vara 1150–1300 mV (säker gräns)",
     range_err:"{0} måste vara {1}–{2}", pool_filled:"Pool ifylld. Lägg din plånboksadress i Arbetare och tryck Spara på minern.",
     opt_default:" (standard)", opt_stable:" (stabil topp)", custom_val:"Eget värde…",
@@ -349,7 +349,7 @@ const L = {
     choose_bin:"Välj en .bin först", not_esp:"Inte en ESP32-appimage (ska börja med 0xE9)",
     upload_confirm:"Ladda upp {0} ({1} KB)?{2}", miner_reboots:" Minern startar om.",
     unlocking:"Låser upp…", uploading:"Laddar upp…", done_reboot:"Klart. Minern startar om.", done_reload:"Klart. Ladda om sidan om en stund.",
-    uploaded_maybe:"Uppladdat (minern kan starta om).",
+    unknown_v:"okänd", unknown_noshares:"okänd, inga andelar än", wrong_size:"Fel storlek för webbgränssnittet: {0} byte, ska vara {1}. Inget är skickat.", unlock_failed:"Upplåsningen misslyckades ({0}). Inget är skickat.", upload_unknown:"Okänt resultat: förbindelsen bröts under uppladdningen. Stäng inte av strömmen. Vänta en minut och kontrollera att minern svarar och vilken version den visar.", upload_refused:"Fel: minern nekade filen (HTTP {0}). {1}", file_unreadable:"Filen gick inte att läsa ({0}). Inget är skickat.", busy_upload:"En uppladdning pågår. Vänta tills den är klar och starta om sedan.", restart_refused:"Minern nekade omstart (HTTP {0}).", restart_unknown:"Inget svar på omstarten. Vänta en minut och kontrollera drifttiden.",
     myears:"{0} milj. år", years:"{0} år", years1:"{0} år", days:"{0} dygn", hours:"{0} h",
     odds_at:"vid {0} TH/s · nätverk {1} T · lotto", needs_internet:"kräver internet för nätverkssvårigheten",
     invalid_ip:"Ogiltig IP-adress", no_notif_support:"Den här webbläsaren stöder inte aviseringar.", notif_denied:"Aviseringar nekades i webbläsaren.",
@@ -413,7 +413,7 @@ const L = {
     error:"错误：{0}", open_from_miner:"请从矿机打开页面以切换模式。",
     preset_confirm:"将性能模式切换为 {0} MHz / {1} mV？\n\n矿机将重启以应用。无论哪种模式，其自身的温度保护（芯片 90 °C / VR 95 °C 降频）始终有效。",
     saving_restart:"已保存 – 重启中…", restarting_reload:"重启中… 正在应用你的设置。约 20 秒后刷新页面。",
-    restarting_reload2:"重启中… 约 20 秒后刷新页面。", restart_confirm:"现在重启矿机吗？",
+    restart_confirm:"现在重启矿机吗？",
     freq_range_err:"频率必须为 500–650 MHz（安全范围）", volt_range_err:"电压必须为 1150–1300 mV（安全范围）",
     range_err:"{0} 必须为 {1}–{2}", pool_filled:"矿池已填入。请在矿工处填入钱包地址并按“保存到矿机”。",
     opt_default:"（默认）", opt_stable:"（稳定峰值）", custom_val:"自定义值…",
@@ -421,7 +421,7 @@ const L = {
     choose_bin:"请先选择一个 .bin 文件", not_esp:"不是 ESP32 应用镜像（应以 0xE9 开头）",
     upload_confirm:"上传 {0}（{1} KB）吗？{2}", miner_reboots:" 矿机将重启。",
     unlocking:"解锁中…", uploading:"上传中…", done_reboot:"完成。矿机将重启。", done_reload:"完成。请稍后刷新页面。",
-    uploaded_maybe:"已上传（矿机可能会重启）。",
+    unknown_v:"未知", unknown_noshares:"未知，尚无份额", wrong_size:"网页界面文件大小错误：{0} 字节，应为 {1}。未发送任何内容。", unlock_failed:"解锁失败（{0}）。未发送任何内容。", upload_unknown:"结果未知：上传过程中连接中断。请勿断电。请等待一分钟，然后检查矿机是否响应以及显示的版本。", upload_refused:"错误：矿机拒绝了该文件（HTTP {0}）。{1}", file_unreadable:"无法读取文件（{0}）。未发送任何内容。", busy_upload:"正在上传。请等待完成后再重启。", restart_refused:"矿机拒绝重启（HTTP {0}）。", restart_unknown:"重启无响应。请等待一分钟并检查运行时间。",
     myears:"{0} 百万年", years:"{0} 年", years1:"{0} 年", days:"{0} 天", hours:"{0} 小时",
     odds_at:"在 {0} TH/s · 全网 {1} T · 抽奖", needs_internet:"需要联网获取全网难度",
     invalid_ip:"无效的 IP 地址", no_notif_support:"此浏览器不支持通知。", notif_denied:"浏览器已拒绝通知。",
@@ -457,11 +457,15 @@ let lastUptime = null, lastSessBest = null;
 const hist = []; const HIST_MAX = 720; let peak = 0;
 let lastLatency = null, lastData = null, netDiff = null;
 
-const num = v => Number.isFinite(Number(v)) ? Number(v) : null;
+// Saknat värde är inte noll: null, tom text och ja/nej ger null.
+const num = v => (typeof v === "number" || (typeof v === "string" && v.trim() !== "")) && Number.isFinite(Number(v)) ? Number(v) : null;
+// Firmware svarar 0 eller negativt när en givare saknas. Det och orimligt höga värden visas som okänt, aldrig som grönt.
+const temp = v => { const t = num(v); return t != null && t > 0 && t <= 150 ? t : null; };
+const chipCount = v => Math.max(0, Math.min(64, Math.floor(num(v) ?? 0)));
 const f = (v, d=1) => v == null ? "—" : v.toFixed(d);
 const esc = s => String(s ?? "—").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function dur(s){ s = Math.floor(s||0); const d = Math.floor(s/86400), h = Math.floor(s%86400/3600), m = Math.floor(s%3600/60); return d ? `${d} d ${h} h` : h ? `${h} h ${m} min` : `${m} min`; }
-function tempClass(t2, warn, hot){ return t2 == null ? "" : t2 >= hot ? "hot" : t2 >= warn ? "warn" : "ok"; }
+function tempClass(t2, warn, hot){ return t2 == null ? "warn" : t2 >= hot ? "hot" : t2 >= warn ? "warn" : "ok"; }
 function meter(el, pct, cls){ el.style.width = Math.max(0, Math.min(100, pct)) + "%"; el.style.background = cls === "hot" ? "var(--red)" : cls === "warn" ? "var(--orange)" : "linear-gradient(90deg,var(--cyan),var(--pink))"; }
 function setVal(id, v, unit, cls){ const el = $(id); el.innerHTML = v === "—" ? "—" : `${v}<span class="u">${unit}</span>`; el.className = "val " + (cls||""); }
 function maskUser(u){ if (!u) return "—"; const [addr, worker] = String(u).split("."); const a = addr.length > 14 ? addr.slice(0,6) + "…" + addr.slice(-4) : addr; return worker ? `${a}.${worker}` : a; }
@@ -504,18 +508,18 @@ function render(d){
   $("rejPct").textContent = acc + rej ? t("rej_pct", f(rejR,2)) : "—";
   $("rejPct").className = acc + rej ? (rejR >= 5 ? "hot" : rejR >= 2 ? "warn" : "ok") : "";
 
-  const det = num(d.asicDetected) ?? 0, cnt = num(d.asicCount) ?? 0;
+  const det = chipCount(d.asicDetected), cnt = chipCount(d.asicCount);
   $("chips").innerHTML = Array.from({length: Math.max(cnt, det, 1)}, (_, i) => `<span class="${i < det ? "on" : ""}">${i+1}</span>`).join("");
   $("asicTxt").innerHTML = t("asic_detected", det, cnt, esc(d.ASICModel)) + (det < cnt ? ` · <span class="hot">${t("n_missing", cnt-det)}</span>` : "");
 
   setVal("power", pw == null ? "—" : f(pw,1), "W");
   $("vin").textContent = num(d.voltage) != null ? t("input_voltage", f(num(d.voltage)/1000,2)) : "—";
 
-  const ct = num(d.chipTemp), vt = num(d.vrTemp), bt = num(d.temp);
+  const ct = temp(d.chipTemp), vt = temp(d.vrTemp), bt = temp(d.temp);
   const cc = tempClass(ct, 65, 70), vc = tempClass(vt, 75, 80), bc = tempClass(bt, 55, 65);
-  setVal("chipT", ct == null ? "—" : f(ct,1), "°C", cc); meter($("mChip"), (ct??0)/80*100, cc);
-  setVal("vrT", vt == null ? "—" : f(vt,0), "°C", vc); meter($("mVr"), (vt??0)/90*100, vc);
-  setVal("boardT", bt == null ? "—" : f(bt,0), "°C", bc);
+  setVal("chipT", ct == null ? t("unknown_v") : f(ct,1), ct == null ? "" : "°C", cc); meter($("mChip"), (ct??0)/80*100, cc);
+  setVal("vrT", vt == null ? t("unknown_v") : f(vt,0), vt == null ? "" : "°C", vc); meter($("mVr"), (vt??0)/90*100, vc);
+  setVal("boardT", bt == null ? t("unknown_v") : f(bt,0), bt == null ? "" : "°C", bc);
   $("overheat").innerHTML = d.overheat_mode ? `<span class="hot">${t("overheat_active")}</span>` : t("overheat_off");
 
   const fp = num(d.fanspeed), fr = num(d.fanrpm);
@@ -540,7 +544,7 @@ function render(d){
   const health = fb ? `<span class='warn'>${t("on_fallback")}</span>`
     : rejR >= 5 ? `<span class='hot'>${t("high_reject", f(rejR,1))}</span>`
     : rejR >= 2 ? `<span class='warn'>${t("elevated_reject", f(rejR,1))}</span>`
-    : `<span class='ok'>${t("healthy")}</span>`;
+    : acc + rej ? `<span class='ok'>${t("healthy")}</span>` : `<span class='warn'>${t("unknown_noshares")}</span>`;
   $("poolInfo").innerHTML = `
     <dt>${t("health")}</dt><dd>${health}${lastLatency != null ? t("latency", lastLatency) : ""}</dd>
     <dt>${t("primary")}</dt><dd>${esc(d.stratumURL)}:${esc(d.stratumPort)} ${fb ? "" : `<span class='ok'>${t("active_arrow")}</span>`}</dd>
@@ -588,35 +592,40 @@ async function poll(){
 const MINERS = [
   { name: "BG02", ip: "192.168.1.100" }
 ];
+const isObj = o => o !== null && typeof o === "object" && !Array.isArray(o);
 async function fetchMiner(m){
   const ctrl = new AbortController(); const to = setTimeout(() => ctrl.abort(), 3500);
   try {
     const r = await fetch(`http://${m.ip}/api/system/info`, { cache:"no-store", signal: ctrl.signal });
-    clearTimeout(to);
-    if (!r.ok) return { m, ok:false };
-    return { m, ok:true, d: await r.json() };
-  } catch { clearTimeout(to); return { m, ok:false }; }
+    const d = r.ok ? await r.json() : null;
+    return { m, ok: isObj(d), d };
+  } catch { return { m, ok:false }; }
+  finally { clearTimeout(to); } // först när hela svaret är läst, annars kan ett halvt svar låsa översikten
 }
-async function pollMiners(){
-  let res = null;
+let minersBusy = false; // en miner som inte svarar tar 3,5 s, längre än kortaste intervallet
+async function readMiners(){
   const agg = (store.get("agg", "") || "").trim();
   if (agg){
+    const ctrl = new AbortController(); const to = setTimeout(() => ctrl.abort(), 6000); // samlaren väntar själv 3 s på tysta minrar
     try {
-      const ctrl = new AbortController(); const to = setTimeout(() => ctrl.abort(), 3000);
       const r = await fetch(agg.replace(/\/+$/, "") + "/all", { cache:"no-store", signal: ctrl.signal });
-      clearTimeout(to);
-      const arr = await r.json();
-      if (Array.isArray(arr)) res = arr.map(x => ({ m: { name: x.name, ip: x.ip }, ok: !!x.ok, d: x.info }));
-    } catch {}
+      const arr = r.ok ? await r.json() : null;
+      if (Array.isArray(arr)) return arr.map(x => ({ m: { name: x?.name, ip: x?.ip }, ok: x?.ok === true && isObj(x.info), d: x?.info }));
+    } catch {} finally { clearTimeout(to); }
   }
-  if (!res) res = await Promise.all(MINERS.map(fetchMiner));
+  return Promise.all(MINERS.map(fetchMiner));
+}
+async function pollMiners(){
+  if (minersBusy) return;
+  minersBusy = true;
+  let res; try { res = await readMiners(); } finally { minersBusy = false; }
   let total = 0, any = false;
   $("minersBody").innerHTML = res.map(x => {
     if (!x.ok) return `<tr><td>${esc(x.m.name)}</td><td class="ip hideSm">${esc(x.m.ip)}</td><td>—</td><td>—</td><td>—</td><td><span class="dot" style="color:var(--red)"></span>offline</td></tr>`;
     const d = x.d; any = true;
     const th = num(d.hashRate) != null ? num(d.hashRate)/1000 : null; if (th) total += th;
-    const tv = num(d.temp), vt = num(d.vrTemp);
-    const tc = tempClass(tv, 65, 70);
+    // BG02 har kretsens temperatur i chipTemp och kortets i temp. Bitaxe har kretsens i temp.
+    const tv = temp("chipTemp" in d ? d.chipTemp : d.temp), vt = temp(d.vrTemp);
     const acc = num(d.sharesAccepted) ?? 0, rej = num(d.sharesRejected) ?? 0;
     const rr = acc + rej ? rej/(acc+rej)*100 : 0;
     const rcls = rr >= 5 ? "hot" : rr >= 2 ? "warn" : "ok";
@@ -624,8 +633,8 @@ async function pollMiners(){
       <td>${esc(d.hostname || x.m.name)}</td>
       <td class="ip hideSm">${esc(x.m.ip)}</td>
       <td><b>${th != null ? f(th,2) : "—"}</b> TH/s</td>
-      <td class="${tc}">${tv != null ? f(tv,0) + " °C" : "—"}${vt != null ? ` · VR ${f(vt,0)}` : ""}</td>
-      <td class="${rcls}">${acc + rej ? f(rr,1) + " %" : "—"}</td>
+      <td><span class="${tempClass(tv, 65, 70)}">${tv != null ? f(tv,0) + " °C" : t("unknown_v")}</span> · <span class="${tempClass(vt, 75, 80)}">VR ${vt != null ? f(vt,0) : t("unknown_v")}</span></td>
+      <td class="${acc + rej ? rcls : ""}">${acc + rej ? f(rr,1) + " %" : "—"}</td>
       <td><span class="dot" style="color:var(--green)"></span>online</td>
     </tr>`;
   }).join("");
@@ -678,17 +687,22 @@ async function saveCfg(ev){
 }
 async function applyPreset(fq, v){
   if (!ON_DEVICE){ $("tuneHint").textContent = t("open_from_miner"); return; }
+  if (uploading){ $("tuneHint").textContent = t("busy_upload"); return; }
   if (!confirm(t("preset_confirm", fq, v))) return;
   try {
     const r = await fetch("/api/system", { method:"PATCH", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ frequency:fq, coreVoltage:v }) });
     if (!r.ok) throw new Error("HTTP " + r.status);
     $("tuneHint").textContent = t("saving_restart");
-    await doRestart();
+    $("tuneHint").textContent = await doRestart();
   } catch (e) { $("tuneHint").textContent = t("error", e.message); }
 }
 async function doRestart(){
-  try { await fetch(`http://${IP}/api/system/restart`, { method:"POST" }); $("cfgMsg").textContent = t("restarting_reload"); }
-  catch { $("cfgMsg").textContent = t("restarting_reload2"); }
+  let m;
+  if (uploading) m = t("busy_upload"); // sparade ändringar eller ett effektläge får inte starta om mitt i en uppladdning
+  else try { const r = await fetch(`http://${IP}/api/system/restart`, { method:"POST" }); m = r.ok ? t("restarting_reload") : t("restart_refused", r.status); }
+  catch { m = t("restart_unknown"); }
+  $("cfgMsg").textContent = m;
+  return m;
 }
 async function restart(){
   if (!confirm(t("restart_confirm"))) return;
@@ -731,21 +745,35 @@ function resetDefaults(){
   F().elements.autofanspeed.checked = true;
   $("cfgMsg").textContent = t("rec_filled");
 }
+const WWW_SIZE = 3145728; // www-partitionen, exakt
 async function unlockUpdate(){
-  try { await fetch(`http://${IP}/api/system/up?t=10000000000&h=a35c10236a94a11a5f161f8081e5bf92`, { cache:"no-store" }); } catch {}
+  const r = await fetch(`http://${IP}/api/system/up?t=10000000000&h=a35c10236a94a11a5f161f8081e5bf92`, { cache:"no-store" });
+  if (!r.ok) throw new Error("HTTP " + r.status);
 }
+let uploading = false;
 async function uploadBin(inputId, url, msgId, isApp){
-  const file = $(inputId).files[0];
-  if (!file){ $(msgId).textContent = t("choose_bin"); return; }
-  const head = new Uint8Array(await file.slice(0,1).arrayBuffer());
-  if (isApp && head[0] !== 0xE9){ $(msgId).textContent = t("not_esp"); return; }
-  if (!confirm(t("upload_confirm", file.name, (file.size/1024).toFixed(0), isApp ? t("miner_reboots") : ""))) return;
-  $(msgId).textContent = t("unlocking"); await unlockUpdate();
-  $(msgId).textContent = t("uploading");
+  const msg = x => { $(msgId).textContent = x; };
+  if (uploading) return;
+  uploading = true; // före första await, så att två tryck aldrig ger två uppladdningar
+  const knappar = ["btnFw", "btnWww2", "btnRestart"].map($);
+  knappar.forEach(k => { k.disabled = true; });
   try {
-    const r = await fetch(`http://${IP}${url}`, { method:"POST", headers:{"Content-Type":"application/octet-stream"}, body:file });
-    $(msgId).textContent = r.ok ? (isApp ? t("done_reboot") : t("done_reload")) : t("error", await r.text());
-  } catch { $(msgId).textContent = t("uploaded_maybe"); }
+    const file = $(inputId).files[0];
+    if (!file){ msg(t("choose_bin")); return; }
+    const head = new Uint8Array(await file.slice(0,1).arrayBuffer());
+    if (isApp && head[0] !== 0xE9){ msg(t("not_esp")); return; }
+    if (!isApp && file.size !== WWW_SIZE){ msg(t("wrong_size", file.size, WWW_SIZE)); return; }
+    if (!confirm(t("upload_confirm", file.name, (file.size/1024).toFixed(0), isApp ? t("miner_reboots") : ""))) return;
+    msg(t("unlocking"));
+    try { await unlockUpdate(); } catch (e) { msg(t("unlock_failed", e.message)); return; }
+    msg(t("uploading"));
+    let r;
+    try { r = await fetch(`http://${IP}${url}`, { method:"POST", headers:{"Content-Type":"application/octet-stream"}, body:file }); }
+    catch { msg(t("upload_unknown")); return; }
+    if (!r.ok){ msg(t("upload_refused", r.status, (await r.text().catch(() => "")).slice(0, 200))); return; }
+    msg(isApp ? t("done_reboot") : t("done_reload"));
+  } catch (e) { msg(t("file_unreadable", e.message)); }
+  finally { uploading = false; knappar.forEach(k => { k.disabled = false; }); }
 }
 if (ON_DEVICE) {
   buildSelects();
@@ -852,7 +880,7 @@ function setAlerts(alerts){
 }
 function checkAlerts(d){
   const a = [];
-  const chip = num(d.chipTemp), vr = num(d.vrTemp);
+  const chip = temp(d.chipTemp), vr = temp(d.vrTemp); // samma gränser som på korten
   const acc = num(d.sharesAccepted) ?? 0, rej = num(d.sharesRejected) ?? 0;
   const rr = (acc + rej) > 0 ? rej / (acc + rej) * 100 : 0;
   if (chip != null && chip >= 85) a.push({ sev:"crit", key:"chip", msg: t("chip_crit", f(chip,0)) });

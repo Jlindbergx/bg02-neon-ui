@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="sv">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -65,17 +65,6 @@ input[type=text],select{font:inherit;background:#0c0719;color:#fff;border:1px so
 footer{color:var(--muted);font-size:12px;margin-top:22px;text-align:center;letter-spacing:1px}
 @media(max-width:900px){.hero{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:460px){.grid{grid-template-columns:1fr}.wide2{grid-column:span 1}.chips{grid-template-columns:repeat(9,1fr);gap:4px}}
-.updGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:12px}
-.updBox{background:#0c0719;border:1px solid var(--line);border-radius:14px;padding:14px}
-#partTable{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
-#partTable th{text-align:left;color:var(--muted);font-weight:600;padding:7px 8px;border-bottom:1px solid #2a1a4a}
-#partTable td{padding:9px 8px;border-bottom:1px solid #2a1a4a;font-family:ui-monospace,Menlo,Consolas,monospace}
-#partTable .pbar{height:7px;width:90px;background:#22163d;border-radius:8px;overflow:hidden;display:inline-block;vertical-align:middle;margin-left:8px}
-#partTable .pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--pink))}
-.tag{display:inline-block;font-size:10px;padding:2px 7px;border-radius:20px;border:1px solid var(--cyan);color:var(--cyan);margin-left:6px}
-.tag.run{border-color:var(--pink);color:var(--pink)}
-button.sm{padding:6px 12px;font-size:13px}
-@media(max-width:780px){.updGrid{grid-template-columns:1fr}}
 #minersTable{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}
 #minersTable th{text-align:left;color:var(--muted);font-weight:600;padding:7px 8px;border-bottom:1px solid #2a1a4a;font-size:11px;letter-spacing:1px;text-transform:uppercase}
 #minersTable td{padding:10px 8px;border-bottom:1px solid #2a1a4a}
@@ -93,9 +82,10 @@ button.sm{padding:6px 12px;font-size:13px}
     <div class="tag" id="tagline">MAGICMINER BG02 // NEON</div>
   </div>
   <div class="right">
+    <select id="langSel" title="Language"><option value="en">English</option><option value="sv">Svenska</option><option value="zh">中文</option></select>
     <span class="pill" id="pool">● Pool —</span>
-    <span class="pill" id="conn">● Ansluter…</span>
-    <button id="btnSettings">Inställningar</button>
+    <span class="pill" id="conn">●</span>
+    <button id="btnSettings" data-i18n="settings">Settings</button>
   </div>
 </header>
 
@@ -104,47 +94,47 @@ button.sm{padding:6px 12px;font-size:13px}
 <div class="alertbar" id="alertBar"></div>
 
 <section class="card settings" id="settings">
-  <div class="label">Inställningar (sparas bara i den här webbläsaren)</div>
-  <div class="row"><span>Aviseringar</span><button type="button" id="btnNotif">Skrivbordsaviseringar: av</button><span class="hint">Varnar vid överhettning, offline, hög avvisning eller reservpool.</span></div>
-  <div class="row"><span>Tema</span><select id="themeSel"><option value="neon">Neon (rosa/cyan)</option><option value="synthwave">Synthwave (lila)</option><option value="matrix">Matrix (grön)</option><option value="barnsten">Bärnsten (amber)</option><option value="is">Is (blå)</option><option value="mono">Mono (minimal)</option></select><span class="hint">Byter färgtema direkt. Sparas i webbläsaren.</span></div>
+  <div class="label" data-i18n="settings_sub">Settings (saved only in this browser)</div>
+  <div class="row"><span data-i18n="notifications">Notifications</span><button type="button" id="btnNotif">Desktop notifications: off</button><span class="hint" data-i18n="notif_hint">Warns on overheating, offline, high reject rate or fallback pool.</span></div>
+  <div class="row"><span data-i18n="theme">Theme</span><select id="themeSel"><option value="neon" data-i18n="theme_neon">Neon (pink/cyan)</option><option value="synthwave" data-i18n="theme_synth">Synthwave (purple)</option><option value="matrix" data-i18n="theme_matrix">Matrix (green)</option><option value="barnsten" data-i18n="theme_amber">Amber</option><option value="is" data-i18n="theme_ice">Ice (blue)</option><option value="mono" data-i18n="theme_mono">Mono (minimal)</option></select><span class="hint" data-i18n="theme_hint">Switches colour theme instantly. Saved in the browser.</span></div>
   <div class="row">
-    <span>Minerns IP</span><input type="text" id="ip" size="18" spellcheck="false">
-    <span>Uppdatera var</span>
+    <span data-i18n="miner_ip">Miner IP</span><input type="text" id="ip" size="18" spellcheck="false">
+    <span data-i18n="update_every">Update every</span>
     <select id="interval"><option value="2000">2 s</option><option value="5000" selected>5 s</option><option value="10000">10 s</option><option value="30000">30 s</option></select>
-    <button id="btnSave">Spara</button>
+    <button id="btnSave" data-i18n="save">Save</button>
   </div>
-  <div class="row"><span>Aggregator-URL (multi-miner, valfritt)</span><input type="text" id="aggUrl" size="26" spellcheck="false" placeholder="http://192.168.0.7:8787"><button id="btnAgg">Spara</button></div>
-  <p class="hint" id="roHint">Fristående läge: dashboarden läser bara. Inställningar kan ändras när sidan öppnas från minern.</p>
+  <div class="row"><span data-i18n="agg_url">Aggregator URL (multi-miner, optional)</span><input type="text" id="aggUrl" size="26" spellcheck="false" placeholder="http://192.168.1.7:8787"><button id="btnAgg" data-i18n="save">Save</button></div>
+  <p class="hint" id="roHint">Standalone mode: the dashboard is read-only. Settings can be changed when the page is opened from the miner.</p>
   <form id="cfgForm" class="hide-off" style="margin-top:14px">
-    <div class="label">Pool</div>
-    <div class="row"><span>Coin / pool</span><select id="coinSel"></select><span class="hint">Fyller i URL + port. Lägg sedan din plånboksadress i Arbetare.</span></div>
-    <div class="row"><span>URL</span><input type="text" name="stratumURL" size="28"><span>Port</span><input type="text" name="stratumPort" size="6"></div>
-    <div class="row"><span>Arbetare</span><input type="text" name="stratumUser" size="44"><span>Lösen</span><input type="text" name="stratumPassword" size="6" placeholder="x"></div>
-    <div class="row"><span>Reserv-URL</span><input type="text" name="fallbackStratumURL" size="24"><span>Port</span><input type="text" name="fallbackStratumPort" size="6"></div>
-    <div class="row"><span>Reservarbetare</span><input type="text" name="fallbackStratumUser" size="40"></div>
-    <div class="label" style="margin-top:14px">Prestanda (upplåst: 400–800 MHz, 1000–1350 mV · hårdvaruskydd kvar)</div>
+    <div class="label" data-i18n="pool">Pool</div>
+    <div class="row"><span data-i18n="coin_pool">Coin / pool</span><select id="coinSel"></select><span class="hint" data-i18n="coin_hint">Fills in URL + port. Then put your wallet address in Worker.</span></div>
+    <div class="row"><span>URL</span><input type="text" name="stratumURL" size="28"><span data-i18n="port">Port</span><input type="text" name="stratumPort" size="6"></div>
+    <div class="row"><span data-i18n="worker">Worker</span><input type="text" name="stratumUser" size="44"><span data-i18n="pass">Pass</span><input type="text" name="stratumPassword" size="6" placeholder="x"></div>
+    <div class="row"><span data-i18n="fallback_url">Fallback URL</span><input type="text" name="fallbackStratumURL" size="24"><span data-i18n="port">Port</span><input type="text" name="fallbackStratumPort" size="6"></div>
+    <div class="row"><span data-i18n="fallback_worker">Fallback worker</span><input type="text" name="fallbackStratumUser" size="40"></div>
+    <div class="label" style="margin-top:14px" data-i18n="perf_unlocked">Performance (unlocked: 500–650 MHz, 1150–1300 mV · hardware protection stays on)</div>
     <div class="row">
-      <span>Frekvens</span><select name="freqSel" id="freqSel"></select><input type="text" name="freqCustom" id="freqCustom" size="5" placeholder="MHz" style="display:none">
-      <span>Kärnspänning</span><select name="voltSel" id="voltSel"></select><input type="text" name="voltCustom" id="voltCustom" size="5" placeholder="mV" style="display:none">
-      <button type="button" class="sm" id="btnReset">↺ Återställ standard</button>
+      <span data-i18n="frequency">Frequency</span><select name="freqSel" id="freqSel"></select><input type="text" name="freqCustom" id="freqCustom" size="5" placeholder="MHz" style="display:none">
+      <span data-i18n="core_voltage">Core voltage</span><select name="voltSel" id="voltSel"></select><input type="text" name="voltCustom" id="voltCustom" size="5" placeholder="mV" style="display:none">
+      <button type="button" class="sm" id="btnReset" data-i18n="reset_default">↺ Reset to default</button>
     </div>
-    <div class="row"><label><input type="checkbox" name="autofanspeed"> Automatisk fläkt</label><span>Manuell fläkt %</span><input type="text" name="fanspeed" size="4"><label><input type="checkbox" name="flipscreen"> Vänd skärm</label></div>
-    <div class="row" style="opacity:.45"><span>Måltemperatur</span><input type="range" min="40" max="75" value="60" disabled><span>Lägsta fläkt %</span><input type="range" min="10" max="100" value="40" disabled><span class="hint">(stöds ej på BG02:s firmware)</span></div>
-    <div class="label" style="margin-top:14px">WiFi (lämna tomt för att behålla)</div>
-    <div class="row"><span>SSID</span><input type="text" name="ssid" size="18"><span>Lösenord</span><input type="password" name="wifiPass" size="18" autocomplete="new-password"></div>
-    <div class="label" style="margin-top:14px">Firmware (OTA – trådlös uppdatering)</div>
-    <p class="hint" style="margin-top:4px"><b>OTA</b> = "Over-The-Air": uppdatera minern över nätverket, utan kabel. <b>App-firmware</b> = programmet som styr mining-chippen. <b>Gränssnitt (www)</b> = den här webbsidan. Tillverkaren levererar OTA låst som skydd; upplåsningen sköts automatiskt här.</p>
-    <div class="row"><span>App-firmware</span><input type="file" id="fwFile" accept=".bin"><button type="button" class="sm" id="btnFw">Ladda upp firmware</button><span class="hint" id="fwMsg"></span></div>
-    <div class="row"><span>Gränssnitt (www)</span><input type="file" id="wwwFile" accept=".bin"><button type="button" class="sm" id="btnWww2">Ladda upp gränssnitt</button><span class="hint" id="wwwMsg"></span></div>
-    <p class="hint">Upplåsning sker automatiskt. App-firmware startar om minern. Fel fil kan kräva återställning via <code>/recovery</code>.</p>
-    <div class="row" style="margin-top:14px"><button type="submit">Spara på minern</button><button type="button" id="btnRestart">Starta om</button><span class="hint" id="cfgMsg"></span></div>
+    <div class="row"><label><input type="checkbox" name="autofanspeed"> <span data-i18n="auto_fan">Automatic fan</span></label><span data-i18n="manual_fan">Manual fan %</span><input type="text" name="fanspeed" size="4"><label><input type="checkbox" name="flipscreen"> <span data-i18n="flip_screen">Flip screen</span></label></div>
+    <div class="row" style="opacity:.45"><span data-i18n="target_temp">Target temperature</span><input type="range" min="40" max="75" value="60" disabled><span data-i18n="min_fan">Min fan %</span><input type="range" min="10" max="100" value="40" disabled><span class="hint" data-i18n="not_supported_fw">(not supported on the BG02 firmware)</span></div>
+    <div class="label" style="margin-top:14px" data-i18n="wifi_keep">WiFi (leave blank to keep)</div>
+    <div class="row"><span>SSID</span><input type="text" name="ssid" size="18"><span data-i18n="password">Password</span><input type="password" name="wifiPass" size="18" autocomplete="new-password"></div>
+    <div class="label" style="margin-top:14px" data-i18n="firmware_ota">Firmware (OTA – wireless update)</div>
+    <p class="hint" style="margin-top:4px" id="otaHint"></p>
+    <div class="row"><span data-i18n="app_firmware">App firmware</span><input type="file" id="fwFile" accept=".bin"><button type="button" class="sm" id="btnFw" data-i18n="upload_firmware">Upload firmware</button><span class="hint" id="fwMsg"></span></div>
+    <div class="row"><span data-i18n="interface_www">Interface (www)</span><input type="file" id="wwwFile" accept=".bin"><button type="button" class="sm" id="btnWww2" data-i18n="upload_interface">Upload interface</button><span class="hint" id="wwwMsg"></span></div>
+    <p class="hint" data-i18n="unlock_auto">Unlocking is automatic. App firmware reboots the miner. A wrong file may require recovery via <code>/recovery</code>.</p>
+    <div class="row" style="margin-top:14px"><button type="submit" data-i18n="save_to_miner">Save to miner</button><button type="button" id="btnRestart" data-i18n="restart">Restart</button><span class="hint" id="cfgMsg"></span></div>
   </form>
   <div id="logCard" style="margin-top:16px">
     <div class="row" style="justify-content:space-between;align-items:center;gap:8px">
-      <div class="label">Live-logg <span id="logState" class="hint">· ansluter…</span></div>
+      <div class="label"><span data-i18n="live_log">Live log</span> <span id="logState" class="hint"></span></div>
       <div class="row" style="gap:6px">
-        <button type="button" id="logPause">Pausa</button>
-        <button type="button" id="logClear">Rensa</button>
+        <button type="button" id="logPause" data-i18n="pause">Pause</button>
+        <button type="button" id="logClear" data-i18n="clear">Clear</button>
       </div>
     </div>
     <pre id="logOut"></pre>
@@ -159,11 +149,11 @@ button.sm{padding:6px 12px;font-size:13px}
     <div class="label">Hashrate</div>
     <div class="big" id="hash">—</div>
     <div class="subrow">
-      <span>Snitt <b id="avg">—</b></span>
-      <span>Effektivitet <b id="eff">—</b></span>
-      <span>Toppen i sessionen <b id="peak">—</b></span>
+      <span><span data-i18n="avg">Average</span> <b id="avg">—</b></span>
+      <span><span data-i18n="efficiency">Efficiency</span> <b id="eff">—</b></span>
+      <span><span data-i18n="session_peak">Session peak</span> <b id="peak">—</b></span>
     </div>
-    <svg class="spark" id="spark" viewBox="0 0 600 110" preserveAspectRatio="none" aria-label="Hashrate över tid">
+    <svg class="spark" id="spark" viewBox="0 0 600 110" preserveAspectRatio="none" data-i18n-aria="hashrate_over_time" aria-label="Hashrate over time">
       <defs>
         <linearGradient id="gl" x1="0" x2="1"><stop offset="0" stop-color="#2ff3e0"/><stop offset=".55" stop-color="#9b5cff"/><stop offset="1" stop-color="#ff3fa4"/></linearGradient>
         <linearGradient id="gf" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ff3fa4" stop-opacity=".28"/><stop offset="1" stop-color="#ff3fa4" stop-opacity="0"/></linearGradient>
@@ -171,50 +161,50 @@ button.sm{padding:6px 12px;font-size:13px}
       <path id="sparkFill" fill="url(#gf)" d=""/>
       <path id="sparkLine" fill="none" stroke="url(#gl)" stroke-width="2.5" stroke-linejoin="round" d=""/>
     </svg>
-    <div class="hint" id="sparkNote">Kurvan byggs upp medan sidan är öppen.</div>
+    <div class="hint" id="sparkNote"></div>
   </div>
   <div class="card glow-c">
-    <div class="label">Bästa difficulty (all-time)</div>
+    <div class="label" data-i18n="best_diff">Best difficulty (all-time)</div>
     <div class="diff" id="best">—</div>
-    <div class="subrow"><span>Denna session <b id="bestS">—</b></span><span>Förra sessionen <b id="bestPrev">—</b></span><span>Uptime <b id="up">—</b></span></div>
+    <div class="subrow"><span><span data-i18n="this_session">This session</span> <b id="bestS">—</b></span><span><span data-i18n="prev_session">Previous session</span> <b id="bestPrev">—</b></span><span>Uptime <b id="up">—</b></span></div>
     <div class="label" style="margin-top:18px">Shares</div>
-    <div class="subrow" style="font-size:15px"><span class="ok">✔ <b id="acc">—</b> godkända</span><span>✘ <b id="rej">—</b> avvisade</span><span><b id="rejPct">—</b></span></div>
-    <div class="label" style="margin-top:18px">ASIC-status</div>
+    <div class="subrow" style="font-size:15px"><span class="ok">✔ <b id="acc">—</b> <span data-i18n="accepted">accepted</span></span><span>✘ <b id="rej">—</b> <span data-i18n="rejected">rejected</span></span><span><b id="rejPct">—</b></span></div>
+    <div class="label" style="margin-top:18px" data-i18n="asic_status">ASIC status</div>
     <div class="chips" id="chips"></div>
     <div class="hint" id="asicTxt">—</div>
   </div>
 </section>
 
 <section class="grid">
-  <div class="card"><div class="label">Effekt</div><div class="val" id="power">—</div><div class="hint" id="vin">—</div></div>
-  <div class="card"><div class="label">ASIC-temperatur</div><div class="val" id="chipT">—</div><div class="meter"><i id="mChip"></i></div><div class="hint">Gräns 70 °C · optimalt ~60 °C</div></div>
-  <div class="card"><div class="label">VR-temperatur</div><div class="val" id="vrT">—</div><div class="meter"><i id="mVr"></i></div><div class="hint">Gräns 80 °C · optimalt ~60 °C</div></div>
-  <div class="card"><div class="label">Kortets temperatur</div><div class="val" id="boardT">—</div><div class="hint" id="overheat">—</div></div>
-  <div class="card"><div class="label">Fläktar</div><div class="val" id="fan">—</div><div class="meter"><i id="mFan"></i></div><div class="hint" id="fanMode">—</div></div>
-  <div class="card"><div class="label">Frekvens</div><div class="val" id="freq">—</div><div class="hint">Tillverkarens rek. 600 MHz</div></div>
-  <div class="card"><div class="label">Kärnspänning</div><div class="val" id="vcore">—</div><div class="hint" id="vcoreSet">—</div></div>
-  <div class="card" id="tuneCard"><div class="label">Prestandaläge</div><div class="val" id="tuneNow" style="font-size:20px">—</div>
+  <div class="card"><div class="label" data-i18n="power">Power</div><div class="val" id="power">—</div><div class="hint" id="vin">—</div></div>
+  <div class="card"><div class="label" data-i18n="asic_temp">ASIC temperature</div><div class="val" id="chipT">—</div><div class="meter"><i id="mChip"></i></div><div class="hint" data-i18n="limit70">Limit 70 °C · optimal ~60 °C</div></div>
+  <div class="card"><div class="label" data-i18n="vr_temp">VR temperature</div><div class="val" id="vrT">—</div><div class="meter"><i id="mVr"></i></div><div class="hint" data-i18n="limit80">Limit 80 °C · optimal ~60 °C</div></div>
+  <div class="card"><div class="label" data-i18n="board_temp">Board temperature</div><div class="val" id="boardT">—</div><div class="hint" id="overheat">—</div></div>
+  <div class="card"><div class="label" data-i18n="fans">Fans</div><div class="val" id="fan">—</div><div class="meter"><i id="mFan"></i></div><div class="hint" id="fanMode">—</div></div>
+  <div class="card"><div class="label" data-i18n="frequency">Frequency</div><div class="val" id="freq">—</div><div class="hint" data-i18n="mfr_rec">Manufacturer rec. 600 MHz</div></div>
+  <div class="card"><div class="label" data-i18n="core_voltage">Core voltage</div><div class="val" id="vcore">—</div><div class="hint" id="vcoreSet">—</div></div>
+  <div class="card" id="tuneCard"><div class="label" data-i18n="perf_mode">Performance mode</div><div class="val" id="tuneNow" style="font-size:20px">—</div>
     <div id="tuneBtns" class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap">
       <button type="button" data-f="550" data-v="1200">Eco</button>
-      <button type="button" data-f="600" data-v="1250">Rek.</button>
+      <button type="button" data-f="600" data-v="1250" data-i18n="rec_btn">Rec.</button>
       <button type="button" data-f="625" data-v="1250">Boost</button>
     </div>
-    <div class="hint" id="tuneHint">Säkra lägen · minern startar om för att tillämpa</div></div>
+    <div class="hint" id="tuneHint"></div></div>
   <div class="card"><div class="label">System</div><div class="val" id="ver" style="font-size:22px">—</div><div class="hint" id="sys">—</div></div>
-  <div class="card"><div class="label">Solo-odds · tid till block</div><div class="val" id="odds" style="font-size:22px">—</div><div class="hint" id="oddsNote">Lotto: varje block ger hela belöningen.</div></div>
+  <div class="card"><div class="label" data-i18n="solo_odds">Solo odds · time to block</div><div class="val" id="odds" style="font-size:22px">—</div><div class="hint" id="oddsNote"></div></div>
 </section>
 
 <section class="card panel" id="minersCard">
-  <div class="label">Alla minrar · total <b id="farmTotal">—</b></div>
+  <div class="label"><span data-i18n="all_miners">All miners · total</span> <b id="farmTotal">—</b></div>
   <table id="minersTable">
-    <thead><tr><th>Miner</th><th class="ip hideSm">IP</th><th>Hashrate</th><th>Temp</th><th>Avvisade</th><th>Status</th></tr></thead>
+    <thead><tr><th data-i18n="th_miner">Miner</th><th class="ip hideSm">IP</th><th>Hashrate</th><th data-i18n="th_temp">Temp</th><th data-i18n="th_rejected">Rejected</th><th data-i18n="th_status">Status</th></tr></thead>
     <tbody id="minersBody"></tbody>
   </table>
-  <div class="hint" style="margin-top:8px">Visar BG02 + dina fyra Bitaxe på nätverket. Offline = enheten svarar inte just nu.</div>
+  <div class="hint" style="margin-top:8px" data-i18n="miners_hint">Shows the miners in the list. Offline = the device is not responding right now.</div>
 </section>
 
 <section class="card panel">
-  <div class="label">Pool</div>
+  <div class="label" data-i18n="pool">Pool</div>
   <dl class="list" id="poolInfo"></dl>
 </section>
 
@@ -227,9 +217,240 @@ const store = {
   get(k, d){ try { const v = localStorage.getItem("neonos."+k); return v ?? d; } catch { return d; } },
   set(k, v){ try { localStorage.setItem("neonos."+k, v); } catch {} }
 };
+
+// ---------------- i18n ----------------
+const L = {
+  en: {
+    mem:"free", settings:"Settings", settings_sub:"Settings (saved only in this browser)",
+    notifications:"Notifications", notif_hint:"Warns on overheating, offline, high reject rate or fallback pool.",
+    notif_on:"Desktop notifications: on", notif_off:"Desktop notifications: off",
+    theme:"Theme", theme_hint:"Switches colour theme instantly. Saved in the browser.",
+    theme_neon:"Neon (pink/cyan)", theme_synth:"Synthwave (purple)", theme_matrix:"Matrix (green)", theme_amber:"Amber", theme_ice:"Ice (blue)", theme_mono:"Mono (minimal)",
+    miner_ip:"Miner IP", update_every:"Update every", save:"Save", saved_check:"Saved ✓",
+    agg_url:"Aggregator URL (multi-miner, optional)",
+    ro_standalone:"Standalone mode: the dashboard is read-only. Settings can be changed when the page is opened from the miner.",
+    ro_ondevice:"Changes are saved directly to the miner.",
+    pool:"Pool", coin_pool:"Coin / pool", coin_hint:"Fills in URL + port. Then put your wallet address in Worker.",
+    port:"Port", worker:"Worker", pass:"Pass", fallback_url:"Fallback URL", fallback_worker:"Fallback worker",
+    perf_unlocked:"Performance (unlocked: 500–650 MHz, 1150–1300 mV · hardware protection stays on)",
+    frequency:"Frequency", core_voltage:"Core voltage", reset_default:"↺ Reset to default",
+    auto_fan:"Automatic fan", manual_fan:"Manual fan %", flip_screen:"Flip screen",
+    target_temp:"Target temperature", min_fan:"Min fan %", not_supported_fw:"(not supported on the BG02 firmware)",
+    wifi_keep:"WiFi (leave blank to keep)", password:"Password",
+    firmware_ota:"Firmware (OTA – wireless update)",
+    ota_hint:"<b>OTA</b> = \"Over-The-Air\": update the miner over the network, no cable. <b>App firmware</b> = the program that drives the mining chips. <b>Interface (www)</b> = this web page. The manufacturer ships OTA locked for safety; unlocking is handled automatically here.",
+    app_firmware:"App firmware", upload_firmware:"Upload firmware", interface_www:"Interface (www)", upload_interface:"Upload interface",
+    unlock_auto:"Unlocking is automatic. App firmware reboots the miner. A wrong file may require recovery via <code>/recovery</code>.",
+    save_to_miner:"Save to miner", restart:"Restart", live_log:"Live log", pause:"Pause", resume:"Resume", clear:"Clear",
+    avg:"Average", efficiency:"Efficiency", session_peak:"Session peak", hashrate_over_time:"Hashrate over time",
+    spark_building:"The chart builds up while the page is open.",
+    best_diff:"Best difficulty (all-time)", this_session:"This session", prev_session:"Previous session",
+    accepted:"accepted", rejected:"rejected", asic_status:"ASIC status",
+    power:"Power", asic_temp:"ASIC temperature", limit70:"Limit 70 °C · optimal ~60 °C",
+    vr_temp:"VR temperature", limit80:"Limit 80 °C · optimal ~60 °C", board_temp:"Board temperature", fans:"Fans",
+    mfr_rec:"Manufacturer rec. 600 MHz", perf_mode:"Performance mode", rec_btn:"Rec.",
+    safe_modes:"Safe modes · the miner reboots to apply", solo_odds:"Solo odds · time to block",
+    lotto_note:"Lottery: every block pays the full reward.",
+    all_miners:"All miners · total", th_miner:"Miner", th_temp:"Temp", th_rejected:"Rejected", th_status:"Status",
+    miners_hint:"Shows the miners in the list. Offline = the device is not responding right now.",
+    connecting:"● Connecting…", connected:"● Connected · {0} · {1} ms", no_contact:"● No contact · {0}",
+    spark_last:"Last {0} · min {1} · max {2} TH/s", minute:"minute", n_min:"{0} min",
+    rej_pct:"{0} % rejected", asic_detected:"{0} of {1} × {2} detected", n_missing:"{0} missing",
+    input_voltage:"Input voltage {0} V", overheat_active:"Overheat mode active", overheat_off:"Overheat mode off",
+    automatic:"automatic", manual:"manual", set_mv:"Set {0} mV",
+    primary_pool:"Primary pool", fallback_pool:"Fallback pool", on_fallback:"on fallback pool",
+    high_reject:"high reject rate ({0} %)", elevated_reject:"elevated reject rate ({0} %)", healthy:"healthy",
+    health:"Health", latency:" · latency {0} ms", active_arrow:"← active", primary:"Primary", fallback:"Fallback",
+    cfg_hostname:"Hostname", cfg_freq_volt:"Frequency / voltage", cfg_fan:"Fan", cfg_flip:"Flip screen",
+    on:"on", off:"off", cfg_overheat:"Overheat mode", cfg_ota:"OTA update", ota_allowed:"allowed", ota_blocked_mfr:"blocked by manufacturer",
+    updated_at:"Updated {0}", saved:"Saved.",
+    save_restart_confirm:"Saved to the miner.\n\nFrequency, voltage, pool and WiFi take effect after a restart.\nRestart the miner now to apply your settings?",
+    saved_press_restart:"Saved — press 'Restart' when you want the changes to take effect.",
+    error:"Error: {0}", open_from_miner:"Open the page from the miner to change mode.",
+    preset_confirm:"Switch performance mode to {0} MHz / {1} mV?\n\nThe miner reboots to apply. Its own thermal protection (throttle at 90 °C chip / 95 °C VR) is always active regardless of mode.",
+    saving_restart:"Saved – restarting…", restarting_reload:"Restarting… your settings are being applied. Reload the page in ~20 s.",
+    restarting_reload2:"Restarting… reload the page in ~20 s.", restart_confirm:"Restart the miner now?",
+    freq_range_err:"Frequency must be 500–650 MHz (safe limit)", volt_range_err:"Voltage must be 1150–1300 mV (safe limit)",
+    range_err:"{0} must be {1}–{2}", pool_filled:"Pool filled in. Put your wallet address in Worker and press Save to miner.",
+    opt_default:" (default)", opt_stable:" (stable peak)", custom_val:"Custom value…",
+    rec_filled:"Recommended mode filled in (600 MHz / 1250 mV). Press 'Save to miner' to apply.",
+    choose_bin:"Choose a .bin first", not_esp:"Not an ESP32 app image (must start with 0xE9)",
+    upload_confirm:"Upload {0} ({1} KB)?{2}", miner_reboots:" The miner reboots.",
+    unlocking:"Unlocking…", uploading:"Uploading…", done_reboot:"Done. The miner reboots.", done_reload:"Done. Reload the page in a moment.",
+    uploaded_maybe:"Uploaded (the miner may restart).",
+    myears:"{0} M years", years:"{0} years", years1:"{0} years", days:"{0} days", hours:"{0} h",
+    odds_at:"at {0} TH/s · network {1} T · lottery", needs_internet:"requires internet for the network difficulty",
+    invalid_ip:"Invalid IP address", no_notif_support:"This browser does not support notifications.", notif_denied:"Notifications were denied in the browser.",
+    log_connecting:"· connecting…", log_cannot:"· could not connect", log_connected:"· connected", log_disconnected:"· disconnected – reconnecting…",
+    select_coin:"— choose coin / pool —", custom_manual:"Custom value (fill in manually)…",
+    pool_pub:"BTC · Public Pool (solo, 0% fee)", pool_ck:"BTC · Solo CKPool", pool_ck_eu:"BTC · Solo CKPool (EU)", pool_braiins:"BTC · Braiins (solo)", pool_bch:"BCH · Kryptex (solo)",
+    chip_crit:"Chip temp {0} °C – near throttle limit (90 °C).", chip_warn:"Chip temp elevated: {0} °C.",
+    vr_crit:"VR temp {0} °C – near throttle limit (95 °C).", vr_warn:"VR temp elevated: {0} °C.",
+    rej_crit:"High reject rate: {0} %.", rej_warn:"Elevated reject rate: {0} %.",
+    pool_alert:"Running on fallback pool – the primary pool is not responding.", offline_alert:"No contact with the miner ({0}).",
+    notif_crit:"BG02 – critical", notif_warn:"BG02 – warning",
+    err_no_response:"No response from <b>{0}</b> ({1}). Check that the computer is on the same network as the miner and that the IP is correct. If Chrome asks for access to <b>devices on the local network</b>, choose <b>Allow</b>. Open the page as a file in Chrome or Edge, not via an https address.",
+    safe_mode:"<b>NeonOS safe mode:</b> {0}. Core voltage is OFF and mining is disabled. Nothing is wrong with your settings – the hardware did not match the BG02 profile. Restore your backup with NeonOS WebFlash."
+  },
+  sv: {
+    mem:"ledigt minne", settings:"Inställningar", settings_sub:"Inställningar (sparas bara i den här webbläsaren)",
+    notifications:"Aviseringar", notif_hint:"Varnar vid överhettning, offline, hög avvisning eller reservpool.",
+    notif_on:"Skrivbordsaviseringar: på", notif_off:"Skrivbordsaviseringar: av",
+    theme:"Tema", theme_hint:"Byter färgtema direkt. Sparas i webbläsaren.",
+    theme_neon:"Neon (rosa/cyan)", theme_synth:"Synthwave (lila)", theme_matrix:"Matrix (grön)", theme_amber:"Bärnsten", theme_ice:"Is (blå)", theme_mono:"Mono (minimal)",
+    miner_ip:"Minerns IP", update_every:"Uppdatera var", save:"Spara", saved_check:"Sparat ✓",
+    agg_url:"Aggregator-URL (multi-miner, valfritt)",
+    ro_standalone:"Fristående läge: dashboarden läser bara. Inställningar kan ändras när sidan öppnas från minern.",
+    ro_ondevice:"Ändringar sparas direkt på minern.",
+    pool:"Pool", coin_pool:"Coin / pool", coin_hint:"Fyller i URL + port. Lägg sedan din plånboksadress i Arbetare.",
+    port:"Port", worker:"Arbetare", pass:"Lösen", fallback_url:"Reserv-URL", fallback_worker:"Reservarbetare",
+    perf_unlocked:"Prestanda (upplåst: 500–650 MHz, 1150–1300 mV · hårdvaruskydd kvar)",
+    frequency:"Frekvens", core_voltage:"Kärnspänning", reset_default:"↺ Återställ standard",
+    auto_fan:"Automatisk fläkt", manual_fan:"Manuell fläkt %", flip_screen:"Vänd skärm",
+    target_temp:"Måltemperatur", min_fan:"Lägsta fläkt %", not_supported_fw:"(stöds ej på BG02:s firmware)",
+    wifi_keep:"WiFi (lämna tomt för att behålla)", password:"Lösenord",
+    firmware_ota:"Firmware (OTA – trådlös uppdatering)",
+    ota_hint:"<b>OTA</b> = \"Over-The-Air\": uppdatera minern över nätverket, utan kabel. <b>App-firmware</b> = programmet som styr mining-chippen. <b>Gränssnitt (www)</b> = den här webbsidan. Tillverkaren levererar OTA låst som skydd; upplåsningen sköts automatiskt här.",
+    app_firmware:"App-firmware", upload_firmware:"Ladda upp firmware", interface_www:"Gränssnitt (www)", upload_interface:"Ladda upp gränssnitt",
+    unlock_auto:"Upplåsning sker automatiskt. App-firmware startar om minern. Fel fil kan kräva återställning via <code>/recovery</code>.",
+    save_to_miner:"Spara på minern", restart:"Starta om", live_log:"Live-logg", pause:"Pausa", resume:"Återuppta", clear:"Rensa",
+    avg:"Snitt", efficiency:"Effektivitet", session_peak:"Toppen i sessionen", hashrate_over_time:"Hashrate över tid",
+    spark_building:"Kurvan byggs upp medan sidan är öppen.",
+    best_diff:"Bästa difficulty (all-time)", this_session:"Denna session", prev_session:"Förra sessionen",
+    accepted:"godkända", rejected:"avvisade", asic_status:"ASIC-status",
+    power:"Effekt", asic_temp:"ASIC-temperatur", limit70:"Gräns 70 °C · optimalt ~60 °C",
+    vr_temp:"VR-temperatur", limit80:"Gräns 80 °C · optimalt ~60 °C", board_temp:"Kortets temperatur", fans:"Fläktar",
+    mfr_rec:"Tillverkarens rek. 600 MHz", perf_mode:"Prestandaläge", rec_btn:"Rek.",
+    safe_modes:"Säkra lägen · minern startar om för att tillämpa", solo_odds:"Solo-odds · tid till block",
+    lotto_note:"Lotto: varje block ger hela belöningen.",
+    all_miners:"Alla minrar · total", th_miner:"Miner", th_temp:"Temp", th_rejected:"Avvisade", th_status:"Status",
+    miners_hint:"Visar minrarna i listan. Offline = enheten svarar inte just nu.",
+    connecting:"● Ansluter…", connected:"● Ansluten · {0} · {1} ms", no_contact:"● Ingen kontakt · {0}",
+    spark_last:"Senaste {0} · min {1} · max {2} TH/s", minute:"minuten", n_min:"{0} min",
+    rej_pct:"{0} % avvisade", asic_detected:"{0} av {1} × {2} detekterade", n_missing:"{0} saknas",
+    input_voltage:"Inspänning {0} V", overheat_active:"Överhettningsläge aktivt", overheat_off:"Överhettningsläge av",
+    automatic:"automatisk", manual:"manuell", set_mv:"Inställt {0} mV",
+    primary_pool:"Primär pool", fallback_pool:"Reservpool", on_fallback:"på reservpool",
+    high_reject:"hög avvisning ({0} %)", elevated_reject:"förhöjd avvisning ({0} %)", healthy:"frisk",
+    health:"Hälsa", latency:" · svarstid {0} ms", active_arrow:"← aktiv", primary:"Primär", fallback:"Reserv",
+    cfg_hostname:"Värdnamn", cfg_freq_volt:"Frekvens / spänning", cfg_fan:"Fläkt", cfg_flip:"Vänd skärm",
+    on:"på", off:"av", cfg_overheat:"Överhettningsläge", cfg_ota:"OTA-uppdatering", ota_allowed:"tillåten", ota_blocked_mfr:"spärrad av tillverkaren",
+    updated_at:"Uppdaterad {0}", saved:"Sparat.",
+    save_restart_confirm:"Sparat på minern.\n\nFrekvens, spänning, pool och WiFi börjar gälla efter en omstart.\nStarta om minern nu så dina inställningar tillämpas?",
+    saved_press_restart:"Sparat — tryck 'Starta om' när du vill att ändringarna ska börja gälla.",
+    error:"Fel: {0}", open_from_miner:"Öppna sidan från minern för att byta läge.",
+    preset_confirm:"Byt prestandaläge till {0} MHz / {1} mV?\n\nMinern startar om för att tillämpa. Dess egna temperaturskydd (strypning vid 90 °C chip / 95 °C VR) är alltid aktivt oavsett läge.",
+    saving_restart:"Sparat – startar om…", restarting_reload:"Startar om… dina inställningar tillämpas nu. Ladda om sidan om ~20 s.",
+    restarting_reload2:"Startar om… ladda om sidan om ~20 s.", restart_confirm:"Starta om minern nu?",
+    freq_range_err:"Frekvens måste vara 500–650 MHz (säker gräns)", volt_range_err:"Spänning måste vara 1150–1300 mV (säker gräns)",
+    range_err:"{0} måste vara {1}–{2}", pool_filled:"Pool ifylld. Lägg din plånboksadress i Arbetare och tryck Spara på minern.",
+    opt_default:" (standard)", opt_stable:" (stabil topp)", custom_val:"Eget värde…",
+    rec_filled:"Rekommenderat läge ifyllt (600 MHz / 1250 mV). Tryck 'Spara på minern' för att tillämpa.",
+    choose_bin:"Välj en .bin först", not_esp:"Inte en ESP32-appimage (ska börja med 0xE9)",
+    upload_confirm:"Ladda upp {0} ({1} KB)?{2}", miner_reboots:" Minern startar om.",
+    unlocking:"Låser upp…", uploading:"Laddar upp…", done_reboot:"Klart. Minern startar om.", done_reload:"Klart. Ladda om sidan om en stund.",
+    uploaded_maybe:"Uppladdat (minern kan starta om).",
+    myears:"{0} milj. år", years:"{0} år", years1:"{0} år", days:"{0} dygn", hours:"{0} h",
+    odds_at:"vid {0} TH/s · nätverk {1} T · lotto", needs_internet:"kräver internet för nätverkssvårigheten",
+    invalid_ip:"Ogiltig IP-adress", no_notif_support:"Den här webbläsaren stöder inte aviseringar.", notif_denied:"Aviseringar nekades i webbläsaren.",
+    log_connecting:"· ansluter…", log_cannot:"· kunde inte ansluta", log_connected:"· ansluten", log_disconnected:"· frånkopplad – återansluter…",
+    select_coin:"— välj coin / pool —", custom_manual:"Eget värde (fyll i manuellt)…",
+    pool_pub:"BTC · Public Pool (solo, 0% avgift)", pool_ck:"BTC · Solo CKPool", pool_ck_eu:"BTC · Solo CKPool (EU)", pool_braiins:"BTC · Braiins (solo)", pool_bch:"BCH · Kryptex (solo)",
+    chip_crit:"Chiptemp {0} °C – nära strypgränsen (90 °C).", chip_warn:"Chiptemp förhöjd: {0} °C.",
+    vr_crit:"VR-temp {0} °C – nära strypgränsen (95 °C).", vr_warn:"VR-temp förhöjd: {0} °C.",
+    rej_crit:"Hög avvisning: {0} %.", rej_warn:"Förhöjd avvisning: {0} %.",
+    pool_alert:"Kör på reservpool – primära poolen svarar inte.", offline_alert:"Ingen kontakt med minern ({0}).",
+    notif_crit:"BG02 – kritisk", notif_warn:"BG02 – varning",
+    err_no_response:"Får inget svar från <b>{0}</b> ({1}). Kontrollera att datorn är på samma nätverk som minern och att IP-adressen stämmer. Om Chrome frågar om åtkomst till <b>enheter i lokalt nätverk</b> – välj <b>Tillåt</b>. Öppna sidan som fil i Chrome eller Edge, inte via en https-adress.",
+    safe_mode:"<b>NeonOS säkert läge:</b> {0}. Kärnspänningen är AV och mining är avstängd. Ingenting är fel med inställningarna – hårdvaran stämde inte med BG02-profilen. Återställ din backup med NeonOS WebFlash."
+  },
+  zh: {
+    mem:"可用内存", settings:"设置", settings_sub:"设置（仅保存在此浏览器）",
+    notifications:"通知", notif_hint:"在过热、离线、高拒绝率或备用矿池时发出警告。",
+    notif_on:"桌面通知：开", notif_off:"桌面通知：关",
+    theme:"主题", theme_hint:"即时切换配色主题，保存在浏览器中。",
+    theme_neon:"霓虹（粉/青）", theme_synth:"合成波（紫）", theme_matrix:"矩阵（绿）", theme_amber:"琥珀", theme_ice:"冰蓝", theme_mono:"极简",
+    miner_ip:"矿机 IP", update_every:"刷新间隔", save:"保存", saved_check:"已保存 ✓",
+    agg_url:"聚合器 URL（多矿机，可选）",
+    ro_standalone:"独立模式：仪表盘为只读。从矿机打开页面后可修改设置。",
+    ro_ondevice:"更改将直接保存到矿机。",
+    pool:"矿池", coin_pool:"币种 / 矿池", coin_hint:"自动填入 URL + 端口。然后在矿工处填入你的钱包地址。",
+    port:"端口", worker:"矿工", pass:"密码", fallback_url:"备用 URL", fallback_worker:"备用矿工",
+    perf_unlocked:"性能（已解锁：500–650 MHz，1150–1300 mV · 硬件保护仍启用）",
+    frequency:"频率", core_voltage:"核心电压", reset_default:"↺ 恢复默认",
+    auto_fan:"自动风扇", manual_fan:"手动风扇 %", flip_screen:"翻转屏幕",
+    target_temp:"目标温度", min_fan:"最低风扇 %", not_supported_fw:"（BG02 固件不支持）",
+    wifi_keep:"WiFi（留空则保持不变）", password:"密码",
+    firmware_ota:"固件（OTA – 无线更新）",
+    ota_hint:"<b>OTA</b> =“空中下载”：通过网络更新矿机，无需数据线。<b>App 固件</b> = 驱动矿机芯片的程序。<b>界面（www）</b> = 此网页。厂商出厂时锁定 OTA 以保安全；此处会自动解锁。",
+    app_firmware:"App 固件", upload_firmware:"上传固件", interface_www:"界面（www）", upload_interface:"上传界面",
+    unlock_auto:"自动解锁。App 固件会重启矿机。文件错误可能需要通过 <code>/recovery</code> 恢复。",
+    save_to_miner:"保存到矿机", restart:"重启", live_log:"实时日志", pause:"暂停", resume:"继续", clear:"清空",
+    avg:"平均", efficiency:"效率", session_peak:"本次峰值", hashrate_over_time:"算力随时间变化",
+    spark_building:"页面打开期间曲线会逐步生成。",
+    best_diff:"最佳难度（历史）", this_session:"本次", prev_session:"上一次",
+    accepted:"接受", rejected:"拒绝", asic_status:"ASIC 状态",
+    power:"功率", asic_temp:"ASIC 温度", limit70:"上限 70 °C · 最佳 ~60 °C",
+    vr_temp:"VR 温度", limit80:"上限 80 °C · 最佳 ~60 °C", board_temp:"主板温度", fans:"风扇",
+    mfr_rec:"厂商推荐 600 MHz", perf_mode:"性能模式", rec_btn:"推荐",
+    safe_modes:"安全模式 · 矿机将重启以应用", solo_odds:"独享概率 · 出块时间",
+    lotto_note:"抽奖式：每个区块都给全额奖励。",
+    all_miners:"所有矿机 · 合计", th_miner:"矿机", th_temp:"温度", th_rejected:"拒绝", th_status:"状态",
+    miners_hint:"显示列表中的矿机。离线 = 设备当前无响应。",
+    connecting:"● 连接中…", connected:"● 已连接 · {0} · {1} ms", no_contact:"● 无连接 · {0}",
+    spark_last:"最近 {0} · 最低 {1} · 最高 {2} TH/s", minute:"1 分钟", n_min:"{0} 分钟",
+    rej_pct:"{0} % 拒绝", asic_detected:"{1} 个中检测到 {0} 个 × {2}", n_missing:"缺 {0} 个",
+    input_voltage:"输入电压 {0} V", overheat_active:"过热模式已激活", overheat_off:"过热模式关闭",
+    automatic:"自动", manual:"手动", set_mv:"设定 {0} mV",
+    primary_pool:"主矿池", fallback_pool:"备用矿池", on_fallback:"使用备用矿池",
+    high_reject:"高拒绝率（{0} %）", elevated_reject:"拒绝率偏高（{0} %）", healthy:"正常",
+    health:"健康", latency:" · 延迟 {0} ms", active_arrow:"← 当前", primary:"主", fallback:"备用",
+    cfg_hostname:"主机名", cfg_freq_volt:"频率 / 电压", cfg_fan:"风扇", cfg_flip:"翻转屏幕",
+    on:"开", off:"关", cfg_overheat:"过热模式", cfg_ota:"OTA 更新", ota_allowed:"允许", ota_blocked_mfr:"被厂商锁定",
+    updated_at:"更新于 {0}", saved:"已保存。",
+    save_restart_confirm:"已保存到矿机。\n\n频率、电压、矿池和 WiFi 将在重启后生效。\n现在重启矿机以应用你的设置吗？",
+    saved_press_restart:"已保存 — 想让更改生效时请按“重启”。",
+    error:"错误：{0}", open_from_miner:"请从矿机打开页面以切换模式。",
+    preset_confirm:"将性能模式切换为 {0} MHz / {1} mV？\n\n矿机将重启以应用。无论哪种模式，其自身的温度保护（芯片 90 °C / VR 95 °C 降频）始终有效。",
+    saving_restart:"已保存 – 重启中…", restarting_reload:"重启中… 正在应用你的设置。约 20 秒后刷新页面。",
+    restarting_reload2:"重启中… 约 20 秒后刷新页面。", restart_confirm:"现在重启矿机吗？",
+    freq_range_err:"频率必须为 500–650 MHz（安全范围）", volt_range_err:"电压必须为 1150–1300 mV（安全范围）",
+    range_err:"{0} 必须为 {1}–{2}", pool_filled:"矿池已填入。请在矿工处填入钱包地址并按“保存到矿机”。",
+    opt_default:"（默认）", opt_stable:"（稳定峰值）", custom_val:"自定义值…",
+    rec_filled:"已填入推荐模式（600 MHz / 1250 mV）。按“保存到矿机”以应用。",
+    choose_bin:"请先选择一个 .bin 文件", not_esp:"不是 ESP32 应用镜像（应以 0xE9 开头）",
+    upload_confirm:"上传 {0}（{1} KB）吗？{2}", miner_reboots:" 矿机将重启。",
+    unlocking:"解锁中…", uploading:"上传中…", done_reboot:"完成。矿机将重启。", done_reload:"完成。请稍后刷新页面。",
+    uploaded_maybe:"已上传（矿机可能会重启）。",
+    myears:"{0} 百万年", years:"{0} 年", years1:"{0} 年", days:"{0} 天", hours:"{0} 小时",
+    odds_at:"在 {0} TH/s · 全网 {1} T · 抽奖", needs_internet:"需要联网获取全网难度",
+    invalid_ip:"无效的 IP 地址", no_notif_support:"此浏览器不支持通知。", notif_denied:"浏览器已拒绝通知。",
+    log_connecting:"· 连接中…", log_cannot:"· 无法连接", log_connected:"· 已连接", log_disconnected:"· 已断开 – 重连中…",
+    select_coin:"— 选择币种 / 矿池 —", custom_manual:"自定义值（手动填写）…",
+    pool_pub:"BTC · Public Pool（独享，0% 费率）", pool_ck:"BTC · Solo CKPool", pool_ck_eu:"BTC · Solo CKPool（欧洲）", pool_braiins:"BTC · Braiins（独享）", pool_bch:"BCH · Kryptex（独享）",
+    chip_crit:"芯片温度 {0} °C – 接近降频上限（90 °C）。", chip_warn:"芯片温度偏高：{0} °C。",
+    vr_crit:"VR 温度 {0} °C – 接近降频上限（95 °C）。", vr_warn:"VR 温度偏高：{0} °C。",
+    rej_crit:"高拒绝率：{0} %。", rej_warn:"拒绝率偏高：{0} %。",
+    pool_alert:"正在使用备用矿池 – 主矿池无响应。", offline_alert:"与矿机无连接（{0}）。",
+    notif_crit:"BG02 – 严重", notif_warn:"BG02 – 警告",
+    err_no_response:"<b>{0}</b> 无响应（{1}）。请确认电脑与矿机在同一网络且 IP 正确。如果 Chrome 请求访问<b>本地网络设备</b>，请选择<b>允许</b>。请在 Chrome 或 Edge 中以文件方式打开页面，而非通过 https 地址。",
+    safe_mode:"<b>NeonOS 安全模式：</b>{0}。核心电压已关闭且已停止挖矿。你的设置没有问题 – 硬件与 BG02 配置不匹配。请用 NeonOS WebFlash 恢复你的备份。"
+  }
+};
+let LANG = store.get("lang", "en"); if (!L[LANG]) LANG = "en";
+function t(k, ...args){ const s = (L[LANG] && L[LANG][k] != null) ? L[LANG][k] : (L.en[k] != null ? L.en[k] : k); return args.length ? s.replace(/\{(\d+)\}/g, (m,i)=> args[i] != null ? args[i] : "") : s; }
+function locale(){ return LANG === "sv" ? "sv-SE" : LANG === "zh" ? "zh-CN" : "en-US"; }
+function applyStaticI18n(){
+  document.documentElement.lang = LANG;
+  document.querySelectorAll("[data-i18n]").forEach(el => el.textContent = t(el.dataset.i18n));
+  document.querySelectorAll("[data-i18n-aria]").forEach(el => el.setAttribute("aria-label", t(el.dataset.i18nAria)));
+  $("otaHint").innerHTML = t("ota_hint");
+  document.querySelector("[data-i18n='unlock_auto']").innerHTML = t("unlock_auto");
+}
+
 const qs = new URLSearchParams(location.search);
 const ON_DEVICE = location.protocol.startsWith("http") && !qs.get("ip");
-let IP = ON_DEVICE ? location.host : (qs.get("ip") || store.get("ip", "192.168.0.5"));
+let IP = ON_DEVICE ? location.host : (qs.get("ip") || store.get("ip", "192.168.1.100"));
 let INTERVAL = Number(store.get("interval", "5000"));
 let timer = null, fails = 0;
 let lastUptime = null, lastSessBest = null;
@@ -240,7 +461,7 @@ const num = v => Number.isFinite(Number(v)) ? Number(v) : null;
 const f = (v, d=1) => v == null ? "—" : v.toFixed(d);
 const esc = s => String(s ?? "—").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function dur(s){ s = Math.floor(s||0); const d = Math.floor(s/86400), h = Math.floor(s%86400/3600), m = Math.floor(s%3600/60); return d ? `${d} d ${h} h` : h ? `${h} h ${m} min` : `${m} min`; }
-function tempClass(t, warn, hot){ return t == null ? "" : t >= hot ? "hot" : t >= warn ? "warn" : "ok"; }
+function tempClass(t2, warn, hot){ return t2 == null ? "" : t2 >= hot ? "hot" : t2 >= warn ? "warn" : "ok"; }
 function meter(el, pct, cls){ el.style.width = Math.max(0, Math.min(100, pct)) + "%"; el.style.background = cls === "hot" ? "var(--red)" : cls === "warn" ? "var(--orange)" : "linear-gradient(90deg,var(--cyan),var(--pink))"; }
 function setVal(id, v, unit, cls){ const el = $(id); el.innerHTML = v === "—" ? "—" : `${v}<span class="u">${unit}</span>`; el.className = "val " + (cls||""); }
 function maskUser(u){ if (!u) return "—"; const [addr, worker] = String(u).split("."); const a = addr.length > 14 ? addr.slice(0,6) + "…" + addr.slice(-4) : addr; return worker ? `${a}.${worker}` : a; }
@@ -254,7 +475,8 @@ function drawSpark(){
   $("sparkLine").setAttribute("d", line);
   $("sparkFill").setAttribute("d", line + ` L ${W} ${H} L 0 ${H} Z`);
   const mins = (hist.at(-1).t - hist[0].t)/60000;
-  $("sparkNote").textContent = `Senaste ${mins < 1 ? "minuten" : Math.round(mins) + " min"} · min ${f(Math.min(...vals),2)} · max ${f(Math.max(...vals),2)} TH/s`;
+  const span = mins < 1 ? t("minute") : t("n_min", Math.round(mins));
+  $("sparkNote").textContent = t("spark_last", span, f(Math.min(...vals),2), f(Math.max(...vals),2));
 }
 
 function render(d){
@@ -278,63 +500,63 @@ function render(d){
   $("up").textContent = d.uptimeSeconds != null ? dur(d.uptimeSeconds) : "—";
   const acc = num(d.sharesAccepted) ?? 0, rej = num(d.sharesRejected) ?? 0;
   const rejR = acc + rej ? rej/(acc+rej)*100 : 0;
-  $("acc").textContent = acc.toLocaleString("sv-SE"); $("rej").textContent = rej.toLocaleString("sv-SE");
-  $("rejPct").textContent = acc + rej ? f(rejR,2) + " % avvisade" : "—";
+  $("acc").textContent = acc.toLocaleString(locale()); $("rej").textContent = rej.toLocaleString(locale());
+  $("rejPct").textContent = acc + rej ? t("rej_pct", f(rejR,2)) : "—";
   $("rejPct").className = acc + rej ? (rejR >= 5 ? "hot" : rejR >= 2 ? "warn" : "ok") : "";
 
   const det = num(d.asicDetected) ?? 0, cnt = num(d.asicCount) ?? 0;
   $("chips").innerHTML = Array.from({length: Math.max(cnt, det, 1)}, (_, i) => `<span class="${i < det ? "on" : ""}">${i+1}</span>`).join("");
-  $("asicTxt").innerHTML = `${det} av ${cnt} × ${esc(d.ASICModel)} detekterade` + (det < cnt ? ` · <span class="hot">${cnt-det} saknas</span>` : "");
+  $("asicTxt").innerHTML = t("asic_detected", det, cnt, esc(d.ASICModel)) + (det < cnt ? ` · <span class="hot">${t("n_missing", cnt-det)}</span>` : "");
 
   setVal("power", pw == null ? "—" : f(pw,1), "W");
-  $("vin").textContent = num(d.voltage) != null ? `Inspänning ${f(num(d.voltage)/1000,2)} V` : "—";
+  $("vin").textContent = num(d.voltage) != null ? t("input_voltage", f(num(d.voltage)/1000,2)) : "—";
 
   const ct = num(d.chipTemp), vt = num(d.vrTemp), bt = num(d.temp);
   const cc = tempClass(ct, 65, 70), vc = tempClass(vt, 75, 80), bc = tempClass(bt, 55, 65);
   setVal("chipT", ct == null ? "—" : f(ct,1), "°C", cc); meter($("mChip"), (ct??0)/80*100, cc);
   setVal("vrT", vt == null ? "—" : f(vt,0), "°C", vc); meter($("mVr"), (vt??0)/90*100, vc);
   setVal("boardT", bt == null ? "—" : f(bt,0), "°C", bc);
-  $("overheat").innerHTML = d.overheat_mode ? `<span class="hot">Överhettningsläge aktivt</span>` : "Överhettningsläge av";
+  $("overheat").innerHTML = d.overheat_mode ? `<span class="hot">${t("overheat_active")}</span>` : t("overheat_off");
 
   const fp = num(d.fanspeed), fr = num(d.fanrpm);
   setVal("fan", fp == null ? "—" : f(fp,0), "%"); meter($("mFan"), fp ?? 0, "");
-  $("fanMode").textContent = `${fr != null ? fr.toLocaleString("sv-SE") + " RPM · " : ""}${d.autofanspeed ? "automatisk" : "manuell"}`;
+  $("fanMode").textContent = `${fr != null ? fr.toLocaleString(locale()) + " RPM · " : ""}${d.autofanspeed ? t("automatic") : t("manual")}`;
 
   setVal("freq", num(d.frequency) == null ? "—" : f(num(d.frequency),0), "MHz");
   setVal("vcore", num(d.coreVoltageActual) == null ? "—" : f(num(d.coreVoltageActual),0), "mV");
-  $("vcoreSet").textContent = d.coreVoltage != null ? `Inställt ${d.coreVoltage} mV` : "—";
+  $("vcoreSet").textContent = d.coreVoltage != null ? t("set_mv", d.coreVoltage) : "—";
   const cf = num(d.frequency), cv = num(d.coreVoltage);
   $("tuneNow").textContent = (cf != null && cv != null) ? `${cf} MHz · ${cv} mV` : "—";
   document.querySelectorAll("#tuneBtns button").forEach(b => b.classList.toggle("active", +b.dataset.f === cf && +b.dataset.v === cv));
 
   $("ver").textContent = `${d.minerModel ?? "BG02"} · ${d.version ?? "—"}`;
   if (d.neonosVendorPartition !== undefined)
-    $("tagline").textContent = `MAGICMINER BG02 // NEONOS · start ${d.neonosBootCount}/${d.neonosBootLimit} · original: ${d.neonosVendorPartition || "saknas"} ${d.neonosVendorVersion || ""}`;
-  $("sys").textContent = `${d.wifiStatus ?? ""} · ledigt minne ${num(d.freeHeap) != null ? Math.round(num(d.freeHeap)/1024) + " KB" : "—"}${d.allowUpdate === 0 ? " · OTA spärrad" : ""}`;
+    $("tagline").textContent = `MAGICMINER BG02 // NEONOS · boot ${d.neonosBootCount}/${d.neonosBootLimit} · ${d.neonosVendorPartition || "—"} ${d.neonosVendorVersion || ""}`;
+  $("sys").textContent = `${d.wifiStatus ?? ""} · ${t("mem")} ${num(d.freeHeap) != null ? Math.round(num(d.freeHeap)/1024) + " KB" : "—"}${d.allowUpdate === 0 ? " · OTA" : ""}`;
 
   const fb = !!d.isUsingFallbackStratum;
-  $("pool").textContent = `● ${fb ? "Reservpool" : "Primär pool"} · ${d[fb ? "fallbackStratumURL" : "stratumURL"] ?? "—"}`;
+  $("pool").textContent = `● ${fb ? t("fallback_pool") : t("primary_pool")} · ${d[fb ? "fallbackStratumURL" : "stratumURL"] ?? "—"}`;
   $("pool").className = "pill " + (fb ? "bad" : "ok");
-  const health = fb ? "<span class='warn'>på reservpool</span>"
-    : rejR >= 5 ? `<span class='hot'>hög avvisning (${f(rejR,1)} %)</span>`
-    : rejR >= 2 ? `<span class='warn'>förhöjd avvisning (${f(rejR,1)} %)</span>`
-    : "<span class='ok'>frisk</span>";
+  const health = fb ? `<span class='warn'>${t("on_fallback")}</span>`
+    : rejR >= 5 ? `<span class='hot'>${t("high_reject", f(rejR,1))}</span>`
+    : rejR >= 2 ? `<span class='warn'>${t("elevated_reject", f(rejR,1))}</span>`
+    : `<span class='ok'>${t("healthy")}</span>`;
   $("poolInfo").innerHTML = `
-    <dt>Hälsa</dt><dd>${health}${lastLatency != null ? ` · svarstid ${lastLatency} ms` : ""}</dd>
-    <dt>Primär</dt><dd>${esc(d.stratumURL)}:${esc(d.stratumPort)} ${fb ? "" : "<span class='ok'>← aktiv</span>"}</dd>
-    <dt>Arbetare</dt><dd>${esc(maskUser(d.stratumUser))}</dd>
-    <dt>Reserv</dt><dd>${esc(d.fallbackStratumURL)}:${esc(d.fallbackStratumPort)} ${fb ? "<span class='warn'>← aktiv</span>" : ""}</dd>
-    <dt>Reservarbetare</dt><dd>${esc(maskUser(d.fallbackStratumUser))}</dd>`;
+    <dt>${t("health")}</dt><dd>${health}${lastLatency != null ? t("latency", lastLatency) : ""}</dd>
+    <dt>${t("primary")}</dt><dd>${esc(d.stratumURL)}:${esc(d.stratumPort)} ${fb ? "" : `<span class='ok'>${t("active_arrow")}</span>`}</dd>
+    <dt>${t("worker")}</dt><dd>${esc(maskUser(d.stratumUser))}</dd>
+    <dt>${t("fallback")}</dt><dd>${esc(d.fallbackStratumURL)}:${esc(d.fallbackStratumPort)} ${fb ? `<span class='warn'>${t("active_arrow")}</span>` : ""}</dd>
+    <dt>${t("fallback_worker")}</dt><dd>${esc(maskUser(d.fallbackStratumUser))}</dd>`;
 
   $("cfg").innerHTML = `
-    <dt>Värdnamn</dt><dd>${esc(d.hostname)}</dd>
-    <dt>Frekvens / spänning</dt><dd>${esc(d.frequency)} MHz / ${esc(d.coreVoltage)} mV</dd>
-    <dt>Fläkt</dt><dd>${d.autofanspeed ? "automatisk" : "manuell " + esc(d.fanspeed) + " %"}</dd>
-    <dt>Vänd skärm</dt><dd>${d.flipscreen ? "på" : "av"}</dd>
-    <dt>Överhettningsläge</dt><dd>${d.overheat_mode ? "på" : "av"}</dd>
-    <dt>OTA-uppdatering</dt><dd>${d.allowUpdate ? "tillåten" : "spärrad av tillverkaren"}</dd>`;
+    <dt>${t("cfg_hostname")}</dt><dd>${esc(d.hostname)}</dd>
+    <dt>${t("cfg_freq_volt")}</dt><dd>${esc(d.frequency)} MHz / ${esc(d.coreVoltage)} mV</dd>
+    <dt>${t("cfg_fan")}</dt><dd>${d.autofanspeed ? t("automatic") : t("manual") + " " + esc(d.fanspeed) + " %"}</dd>
+    <dt>${t("cfg_flip")}</dt><dd>${d.flipscreen ? t("on") : t("off")}</dd>
+    <dt>${t("cfg_overheat")}</dt><dd>${d.overheat_mode ? t("on") : t("off")}</dd>
+    <dt>${t("cfg_ota")}</dt><dd>${d.allowUpdate ? t("ota_allowed") : t("ota_blocked_mfr")}</dd>`;
 
-  $("updated").textContent = "Uppdaterad " + new Date().toLocaleTimeString("sv-SE");
+  $("updated").textContent = t("updated_at", new Date().toLocaleTimeString(locale()));
   lastData = d; updateOdds(); checkAlerts(d);
   if (!render._lastSave || Date.now() - render._lastSave > 20000){ render._lastSave = Date.now();
     try { store.set("hist_" + IP, JSON.stringify(hist.slice(-HIST_MAX))); } catch {} }
@@ -349,15 +571,14 @@ async function poll(){
     const d = await r.json();
     lastLatency = Math.round(performance.now() - t0);
     render(d); fails = 0; showSafe(d); if (ON_DEVICE) fillForm(d);
-    $("conn").textContent = "● Ansluten · " + IP + " · " + lastLatency + " ms"; $("conn").className = "pill ok";
+    $("conn").textContent = t("connected", IP, lastLatency); $("conn").className = "pill ok";
     $("err").classList.remove("show");
   } catch (e) {
     fails++;
-    $("conn").textContent = "● Ingen kontakt · " + IP; $("conn").className = "pill bad";
+    $("conn").textContent = t("no_contact", IP); $("conn").className = "pill bad";
     if (fails >= 2){
-      setAlerts([{ sev:"crit", key:"offline", msg:`Ingen kontakt med minern (${esc(IP)}).` }]);
-      $("err").innerHTML = `Får inget svar från <b>${esc(IP)}</b> (${esc(e.name === "AbortError" ? "timeout" : e.message)}). Kontrollera att datorn är på samma nätverk som minern och att IP-adressen stämmer.
-        Om Chrome frågar om åtkomst till <b>enheter i lokalt nätverk</b> – välj <b>Tillåt</b>. Öppna sidan som fil i Chrome eller Edge, inte via en https-adress.`;
+      setAlerts([{ sev:"crit", key:"offline", msg: t("offline_alert", esc(IP)) }]);
+      $("err").innerHTML = t("err_no_response", esc(IP), esc(e.name === "AbortError" ? "timeout" : e.message));
       $("err").classList.add("show");
     }
   } finally { clearTimeout(to); }
@@ -394,8 +615,8 @@ async function pollMiners(){
     if (!x.ok) return `<tr><td>${esc(x.m.name)}</td><td class="ip hideSm">${esc(x.m.ip)}</td><td>—</td><td>—</td><td>—</td><td><span class="dot" style="color:var(--red)"></span>offline</td></tr>`;
     const d = x.d; any = true;
     const th = num(d.hashRate) != null ? num(d.hashRate)/1000 : null; if (th) total += th;
-    const t = num(d.temp), vt = num(d.vrTemp);
-    const tc = tempClass(t, 65, 70);
+    const tv = num(d.temp), vt = num(d.vrTemp);
+    const tc = tempClass(tv, 65, 70);
     const acc = num(d.sharesAccepted) ?? 0, rej = num(d.sharesRejected) ?? 0;
     const rr = acc + rej ? rej/(acc+rej)*100 : 0;
     const rcls = rr >= 5 ? "hot" : rr >= 2 ? "warn" : "ok";
@@ -403,7 +624,7 @@ async function pollMiners(){
       <td>${esc(d.hostname || x.m.name)}</td>
       <td class="ip hideSm">${esc(x.m.ip)}</td>
       <td><b>${th != null ? f(th,2) : "—"}</b> TH/s</td>
-      <td class="${tc}">${t != null ? f(t,0) + " °C" : "—"}${vt != null ? ` · VR ${f(vt,0)}` : ""}</td>
+      <td class="${tc}">${tv != null ? f(tv,0) + " °C" : "—"}${vt != null ? ` · VR ${f(vt,0)}` : ""}</td>
       <td class="${rcls}">${acc + rej ? f(rr,1) + " %" : "—"}</td>
       <td><span class="dot" style="color:var(--green)"></span>online</td>
     </tr>`;
@@ -418,88 +639,83 @@ function fillForm(d){
   if (formFilled) return; formFilled = true;
   for (const k of ["stratumURL","stratumPort","stratumUser","fallbackStratumURL","fallbackStratumPort","fallbackStratumUser","fanspeed"])
     if (F().elements[k]) F().elements[k].value = d[k] ?? "";
-  setPerf(num(d.frequency) ?? 490, num(d.coreVoltage) ?? 1200);
+  setPerf(num(d.frequency) ?? 600, num(d.coreVoltage) ?? 1250);
   F().elements.autofanspeed.checked = !!d.autofanspeed;
   F().elements.flipscreen.checked = !!d.flipscreen;
 }
 function showSafe(d){
   const el = $("safe");
-  if (d.neonosSafeMode){ el.innerHTML = `<b>NeonOS säkert läge:</b> ${esc(d.neonosSafeReason)}. Kärnspänningen är AV och mining är avstängd. Ingenting är fel med inställningarna – hårdvaran stämde inte med BG02-profilen. Återställ din backup med NeonOS WebFlash.`; el.classList.add("show"); }
+  if (d.neonosSafeMode){ el.innerHTML = t("safe_mode", esc(d.neonosSafeReason)); el.classList.add("show"); }
   else el.classList.remove("show");
 }
 async function saveCfg(ev){
   ev.preventDefault();
   const e = F().elements, body = {};
-  const num = (k, lo, hi) => { const v = parseInt(e[k].value, 10); if (!Number.isFinite(v) || v < lo || v > hi) throw new Error(`${k} måste vara ${lo}–${hi}`); return v; };
+  const vnum = (k, lo, hi) => { const v = parseInt(e[k].value, 10); if (!Number.isFinite(v) || v < lo || v > hi) throw new Error(t("range_err", k, lo, hi)); return v; };
   try {
     for (const k of ["stratumURL","stratumUser","fallbackStratumURL","fallbackStratumUser"]) if (e[k].value.trim()) body[k] = e[k].value.trim();
     if (e.stratumPassword.value) body.stratumPassword = e.stratumPassword.value;
-    body.stratumPort = num("stratumPort", 1, 65535);
-    body.fallbackStratumPort = num("fallbackStratumPort", 1, 65535);
+    body.stratumPort = vnum("stratumPort", 1, 65535);
+    body.fallbackStratumPort = vnum("fallbackStratumPort", 1, 65535);
     const freq = e.freqSel.value === "custom" ? parseInt(e.freqCustom.value, 10) : parseInt(e.freqSel.value, 10);
     const volt = e.voltSel.value === "custom" ? parseInt(e.voltCustom.value, 10) : parseInt(e.voltSel.value, 10);
-    if (!Number.isFinite(freq) || freq < 500 || freq > 650) throw new Error("Frekvens måste vara 500–650 MHz (säker gräns)");
-    if (!Number.isFinite(volt) || volt < 1150 || volt > 1300) throw new Error("Spänning måste vara 1150–1300 mV (säker gräns)");
+    if (!Number.isFinite(freq) || freq < 500 || freq > 650) throw new Error(t("freq_range_err"));
+    if (!Number.isFinite(volt) || volt < 1150 || volt > 1300) throw new Error(t("volt_range_err"));
     body.frequency = freq;
     body.coreVoltage = volt;
     body.autofanspeed = e.autofanspeed.checked ? 1 : 0;
-    body.fanspeed = num("fanspeed", 20, 100);
+    body.fanspeed = vnum("fanspeed", 20, 100);
     body.flipscreen = e.flipscreen.checked ? 1 : 0;
     if (e.ssid.value.trim()) body.ssid = e.ssid.value.trim();
     if (e.wifiPass.value) body.wifiPass = e.wifiPass.value;
     const r = await fetch("/api/system", { method:"PATCH", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body) });
     if (!r.ok) throw new Error("HTTP " + r.status);
     e.wifiPass.value = "";
-    $("cfgMsg").textContent = "Sparat.";
-    // Frekvens, spänning, pool, WiFi och auto-fläkt läses av minern vid uppstart,
-    // så de börjar gälla först efter en omstart. Erbjud att tillämpa direkt.
-    if (confirm("Sparat på minern.\n\nFrekvens, spänning, pool och WiFi börjar gälla efter en omstart.\nStarta om minern nu så dina inställningar tillämpas?")) {
-      await doRestart();
-    } else {
-      $("cfgMsg").textContent = "Sparat — tryck 'Starta om' när du vill att ändringarna ska börja gälla.";
-    }
-  } catch (err) { $("cfgMsg").textContent = "Fel: " + err.message; }
+    $("cfgMsg").textContent = t("saved");
+    if (confirm(t("save_restart_confirm"))) { await doRestart(); }
+    else { $("cfgMsg").textContent = t("saved_press_restart"); }
+  } catch (err) { $("cfgMsg").textContent = t("error", err.message); }
 }
-async function applyPreset(f, v){
-  if (!ON_DEVICE){ $("tuneHint").textContent = "Öppna sidan från minern för att byta läge."; return; }
-  if (!confirm(`Byt prestandaläge till ${f} MHz / ${v} mV?\n\nMinern startar om för att tillämpa. Dess egna temperaturskydd (strypning vid 90 °C chip / 95 °C VR) är alltid aktivt oavsett läge.`)) return;
+async function applyPreset(fq, v){
+  if (!ON_DEVICE){ $("tuneHint").textContent = t("open_from_miner"); return; }
+  if (!confirm(t("preset_confirm", fq, v))) return;
   try {
-    const r = await fetch("/api/system", { method:"PATCH", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ frequency:f, coreVoltage:v }) });
+    const r = await fetch("/api/system", { method:"PATCH", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ frequency:fq, coreVoltage:v }) });
     if (!r.ok) throw new Error("HTTP " + r.status);
-    $("tuneHint").textContent = "Sparat – startar om…";
+    $("tuneHint").textContent = t("saving_restart");
     await doRestart();
-  } catch (e) { $("tuneHint").textContent = "Fel: " + e.message; }
+  } catch (e) { $("tuneHint").textContent = t("error", e.message); }
 }
 async function doRestart(){
-  try { await fetch(`http://${IP}/api/system/restart`, { method:"POST" }); $("cfgMsg").textContent = "Startar om… dina inställningar tillämpas nu. Ladda om sidan om ~20 s."; }
-  catch { $("cfgMsg").textContent = "Startar om… ladda om sidan om ~20 s."; }
+  try { await fetch(`http://${IP}/api/system/restart`, { method:"POST" }); $("cfgMsg").textContent = t("restarting_reload"); }
+  catch { $("cfgMsg").textContent = t("restarting_reload2"); }
 }
 async function restart(){
-  if (!confirm("Starta om minern nu?")) return;
+  if (!confirm(t("restart_confirm"))) return;
   await doRestart();
 }
 
 const FREQS = [500,525,550,575,600,625,650], VOLTS = [1150,1200,1250,1300];
 const POOLS = [
-  { name: "— välj coin / pool —", url: "", port: "" },
-  { name: "BTC · Public Pool (solo, 0% avgift)", url: "public-pool.io", port: 21496 },
-  { name: "BTC · Solo CKPool", url: "solo.ckpool.org", port: 3333 },
-  { name: "BTC · Solo CKPool (EU)", url: "eusolo.ckpool.org", port: 3333 },
-  { name: "BTC · Braiins (solo)", url: "solo.stratum.braiins.com", port: 3333 },
-  { name: "BCH · Kryptex (solo)", url: "bch.kryptex.network", port: 7015 },
-  { name: "Eget värde (fyll i manuellt)…", url: null, port: null }
+  { key:"select_coin", url: "", port: "" },
+  { key:"pool_pub", url: "public-pool.io", port: 21496 },
+  { key:"pool_ck", url: "solo.ckpool.org", port: 3333 },
+  { key:"pool_ck_eu", url: "eusolo.ckpool.org", port: 3333 },
+  { key:"pool_braiins", url: "solo.stratum.braiins.com", port: 3333 },
+  { key:"pool_bch", url: "bch.kryptex.network", port: 7015 },
+  { key:"custom_manual", url: null, port: null }
 ];
 function buildCoins(){
-  $("coinSel").innerHTML = POOLS.map((p, i) => `<option value="${i}">${p.name}</option>`).join("");
+  $("coinSel").innerHTML = POOLS.map((p, i) => `<option value="${i}">${t(p.key)}</option>`).join("");
   $("coinSel").onchange = () => {
     const p = POOLS[Number($("coinSel").value)];
     if (p && p.url){ F().elements.stratumURL.value = p.url; F().elements.stratumPort.value = p.port;
-      $("cfgMsg").textContent = "Pool ifylld. Lägg din plånboksadress i Arbetare och tryck Spara på minern."; }
+      $("cfgMsg").textContent = t("pool_filled"); }
   };
 }
 function buildSelects(){
-  $("freqSel").innerHTML = FREQS.map(v => `<option value="${v}">${v} MHz${v===490?" (standard)":v===600?" (stabil topp)":""}</option>`).join("") + `<option value="custom">Eget värde…</option>`;
-  $("voltSel").innerHTML = VOLTS.map(v => `<option value="${v}">${v} mV${v===1200?" (standard)":""}</option>`).join("") + `<option value="custom">Eget värde…</option>`;
+  $("freqSel").innerHTML = FREQS.map(v => `<option value="${v}">${v} MHz${v===600?t("opt_stable"):""}</option>`).join("") + `<option value="custom">${t("custom_val")}</option>`;
+  $("voltSel").innerHTML = VOLTS.map(v => `<option value="${v}">${v} mV${v===1250?t("opt_default"):""}</option>`).join("") + `<option value="custom">${t("custom_val")}</option>`;
   $("freqSel").onchange = () => { $("freqCustom").style.display = $("freqSel").value === "custom" ? "" : "none"; };
   $("voltSel").onchange = () => { $("voltCustom").style.display = $("voltSel").value === "custom" ? "" : "none"; };
 }
@@ -513,26 +729,25 @@ function setPerf(freq, volt){
 function resetDefaults(){
   setPerf(600, 1250);
   F().elements.autofanspeed.checked = true;
-  $("cfgMsg").textContent = "Rekommenderat läge ifyllt (600 MHz / 1250 mV). Tryck 'Spara på minern' för att tillämpa.";
+  $("cfgMsg").textContent = t("rec_filled");
 }
 async function unlockUpdate(){
   try { await fetch(`http://${IP}/api/system/up?t=10000000000&h=a35c10236a94a11a5f161f8081e5bf92`, { cache:"no-store" }); } catch {}
 }
 async function uploadBin(inputId, url, msgId, isApp){
   const file = $(inputId).files[0];
-  if (!file){ $(msgId).textContent = "Välj en .bin först"; return; }
+  if (!file){ $(msgId).textContent = t("choose_bin"); return; }
   const head = new Uint8Array(await file.slice(0,1).arrayBuffer());
-  if (isApp && head[0] !== 0xE9){ $(msgId).textContent = "Inte en ESP32-appimage (ska börja med 0xE9)"; return; }
-  if (!confirm(`Ladda upp ${file.name} (${(file.size/1024).toFixed(0)} KB)?${isApp ? " Minern startar om." : ""}`)) return;
-  $(msgId).textContent = "Låser upp…"; await unlockUpdate();
-  $(msgId).textContent = "Laddar upp…";
+  if (isApp && head[0] !== 0xE9){ $(msgId).textContent = t("not_esp"); return; }
+  if (!confirm(t("upload_confirm", file.name, (file.size/1024).toFixed(0), isApp ? t("miner_reboots") : ""))) return;
+  $(msgId).textContent = t("unlocking"); await unlockUpdate();
+  $(msgId).textContent = t("uploading");
   try {
     const r = await fetch(`http://${IP}${url}`, { method:"POST", headers:{"Content-Type":"application/octet-stream"}, body:file });
-    $(msgId).textContent = r.ok ? ("Klart." + (isApp ? " Minern startar om." : " Ladda om sidan om en stund.")) : "Fel: " + await r.text();
-  } catch { $(msgId).textContent = "Uppladdat (minern kan starta om)."; }
+    $(msgId).textContent = r.ok ? (isApp ? t("done_reboot") : t("done_reload")) : t("error", await r.text());
+  } catch { $(msgId).textContent = t("uploaded_maybe"); }
 }
 if (ON_DEVICE) {
-  $("roHint").textContent = "Ändringar sparas direkt på minern.";
   buildSelects();
   buildCoins();
   F().addEventListener("submit", saveCfg);
@@ -543,16 +758,14 @@ if (ON_DEVICE) {
   $("ip").closest(".row").style.display = "none";
 } else { F().style.display = "none"; }
 
-/* (tidigare NeonOS-firmware-partitionspanel borttagen – ersatt av enkel firmware-uppladdning ovan) */
-
 function fmtDur(s){
   if (!isFinite(s) || s <= 0) return "—";
   const yr = s/31557600;
-  if (yr >= 1e6) return Math.round(yr/1e6) + " milj. år";
-  if (yr >= 1000) return Math.round(yr).toLocaleString("sv-SE") + " år";
-  if (yr >= 1) return yr.toFixed(1) + " år";
-  const d = s/86400; if (d >= 1) return Math.round(d) + " dygn";
-  return Math.round(s/3600) + " h";
+  if (yr >= 1e6) return t("myears", Math.round(yr/1e6));
+  if (yr >= 1000) return t("years", Math.round(yr).toLocaleString(locale()));
+  if (yr >= 1) return t("years1", yr.toFixed(1));
+  const d = s/86400; if (d >= 1) return t("days", Math.round(d));
+  return t("hours", Math.round(s/3600));
 }
 function updateOdds(){
   if (netDiff == null) return;
@@ -560,21 +773,41 @@ function updateOdds(){
             : lastData && num(lastData.hashRate) ? num(lastData.hashRate)*1e9 : 0;
   if (!hps){ $("odds").textContent = "—"; return; }
   $("odds").textContent = fmtDur(netDiff * 4294967296 / hps);
-  $("oddsNote").textContent = `vid ${f(hps/1e12,2)} TH/s · nätverk ${(netDiff/1e12).toFixed(0)} T · lotto`;
+  $("oddsNote").textContent = t("odds_at", f(hps/1e12,2), (netDiff/1e12).toFixed(0));
 }
 async function loadDifficulty(){
   try {
     const r = await fetch("https://mempool.space/api/blocks", { cache:"no-store" });
     if (r.ok){ const b = await r.json(); if (Array.isArray(b) && b[0] && b[0].difficulty){ netDiff = b[0].difficulty; updateOdds(); return; } }
   } catch {}
-  $("oddsNote").textContent = "kräver internet för nätverkssvårigheten";
+  $("oddsNote").textContent = t("needs_internet");
 }
+
+// ---- language switch wiring ----
+function applyDynamicLabels(){
+  $("roHint").textContent = ON_DEVICE ? t("ro_ondevice") : t("ro_standalone");
+  renderNotifBtn();
+  $("tuneHint").textContent = ON_DEVICE ? t("safe_modes") : t("open_from_miner");
+  $("sparkNote").textContent = t("spark_building");
+  $("oddsNote").textContent = t("lotto_note");
+  $("conn").textContent = t("connecting");
+  $("logPause").textContent = logPaused ? t("resume") : t("pause");
+  if (ON_DEVICE){ buildSelects(); buildCoins(); }
+}
+function setLang(l){
+  LANG = L[l] ? l : "en"; store.set("lang", LANG);
+  $("langSel").value = LANG;
+  applyStaticI18n();
+  applyDynamicLabels();
+  if (lastData) render(lastData);
+  updateOdds();
+}
+
 try {
   const saved = JSON.parse(store.get("hist_" + IP, "[]")); const cut = Date.now() - 7200000;
   for (const p of saved) if (p && p.t > cut && Number.isFinite(p.v)) hist.push(p);
   if (hist.length) peak = Math.max(...hist.map(p => p.v));
 } catch {}
-loadDifficulty();
 
 $("ip").value = IP; $("interval").value = String(INTERVAL);
 $("btnSettings").onclick = () => $("settings").classList.toggle("open");
@@ -582,30 +815,55 @@ document.querySelectorAll("#tuneBtns button").forEach(b => {
   b.onclick = () => applyPreset(parseInt(b.dataset.f, 10), parseInt(b.dataset.v, 10));
   if (!ON_DEVICE) b.disabled = true;
 });
-if (!ON_DEVICE) $("tuneHint").textContent = "Öppna sidan från minern för att byta läge.";
 $("aggUrl").value = store.get("agg", "");
-$("btnAgg").onclick = () => { store.set("agg", $("aggUrl").value.trim()); $("btnAgg").textContent = "Sparat ✓"; setTimeout(() => $("btnAgg").textContent = "Spara", 1500); pollMiners(); };
+$("btnAgg").onclick = () => { store.set("agg", $("aggUrl").value.trim()); $("btnAgg").textContent = t("saved_check"); setTimeout(() => $("btnAgg").textContent = t("save"), 1500); pollMiners(); };
 $("btnSave").onclick = () => {
   const v = $("ip").value.trim().replace(/^https?:\/\//,"").replace(/\/.*$/,"");
-  if (!/^[a-z0-9.\-]+(:\d+)?$/i.test(v)) { alert("Ogiltig IP-adress"); return; }
+  if (!/^[a-z0-9.\-]+(:\d+)?$/i.test(v)) { alert(t("invalid_ip")); return; }
   IP = v; INTERVAL = Number($("interval").value);
   store.set("ip", IP); store.set("interval", String(INTERVAL));
   hist.length = 0; peak = 0; start(); logConnect();
 };
-// --- Alerts (överhettning / offline / avvisning / reservpool) ---
+
+// --- Alerts ---
 let notifOn = store.get("notif","0") === "1", lastAlertKeys = new Set();
-function renderNotifBtn(){ $("btnNotif").textContent = "Skrivbordsaviseringar: " + (notifOn ? "på" : "av"); }
+function renderNotifBtn(){ $("btnNotif").textContent = notifOn ? t("notif_on") : t("notif_off"); }
 $("btnNotif").onclick = async () => {
   if (!notifOn){
-    if (!("Notification" in window)){ alert("Den här webbläsaren stöder inte aviseringar."); return; }
+    if (!("Notification" in window)){ alert(t("no_notif_support")); return; }
     let p = Notification.permission;
     if (p !== "granted") p = await Notification.requestPermission();
-    if (p !== "granted"){ alert("Aviseringar nekades i webbläsaren."); return; }
+    if (p !== "granted"){ alert(t("notif_denied")); return; }
     notifOn = true;
   } else notifOn = false;
   store.set("notif", notifOn ? "1" : "0"); renderNotifBtn();
 };
-renderNotifBtn();
+function fireNotif(title, body){
+  if (notifOn && "Notification" in window && Notification.permission === "granted"){ try { new Notification(title, { body }); } catch {} }
+}
+function setAlerts(alerts){
+  const bar = $("alertBar");
+  if (!alerts.length){ bar.className = "alertbar"; bar.textContent = ""; lastAlertKeys = new Set(); return; }
+  const crit = alerts.some(a => a.sev === "crit");
+  bar.className = "alertbar show " + (crit ? "crit" : "warn");
+  bar.innerHTML = alerts.map(a => (a.sev === "crit" ? "⛔ " : "⚠️ ") + esc(a.msg)).join("<br>");
+  for (const a of alerts) if (!lastAlertKeys.has(a.key)) fireNotif(a.sev === "crit" ? t("notif_crit") : t("notif_warn"), a.msg);
+  lastAlertKeys = new Set(alerts.map(a => a.key));
+}
+function checkAlerts(d){
+  const a = [];
+  const chip = num(d.chipTemp), vr = num(d.vrTemp);
+  const acc = num(d.sharesAccepted) ?? 0, rej = num(d.sharesRejected) ?? 0;
+  const rr = (acc + rej) > 0 ? rej / (acc + rej) * 100 : 0;
+  if (chip != null && chip >= 85) a.push({ sev:"crit", key:"chip", msg: t("chip_crit", f(chip,0)) });
+  else if (chip != null && chip >= 75) a.push({ sev:"warn", key:"chip", msg: t("chip_warn", f(chip,0)) });
+  if (vr != null && vr >= 92) a.push({ sev:"crit", key:"vr", msg: t("vr_crit", f(vr,0)) });
+  else if (vr != null && vr >= 85) a.push({ sev:"warn", key:"vr", msg: t("vr_warn", f(vr,0)) });
+  if (rr >= 5) a.push({ sev:"crit", key:"rej", msg: t("rej_crit", f(rr,1)) });
+  else if (rr >= 2) a.push({ sev:"warn", key:"rej", msg: t("rej_warn", f(rr,1)) });
+  if (d.isUsingFallbackStratum) a.push({ sev:"warn", key:"pool", msg: t("pool_alert") });
+  setAlerts(a);
+}
 
 // --- Theme picker ---
 const THEMES = {
@@ -617,53 +875,26 @@ const THEMES = {
   mono:      { "--bg":"#0a0a0e","--bg2":"#121218","--line":"#2a2a33","--pink":"#e6e6ee","--cyan":"#4fd6e0","--purple":"#9aa0b0","--muted":"#8a8a98","--glow1":"#1a1a24","--glow2":"#14242a","--glow3":"#1a1a24","--panel-a":"#16161cee","--panel-b":"#0e0e12ee" }
 };
 function applyTheme(name){
-  const t = THEMES[name] || THEMES.neon;
-  for (const k in t) document.documentElement.style.setProperty(k, t[k]);
+  const th = THEMES[name] || THEMES.neon;
+  for (const k in th) document.documentElement.style.setProperty(k, th[k]);
   store.set("theme", name);
 }
 { const saved = store.get("theme", "neon"); $("themeSel").value = saved; applyTheme(saved); }
 $("themeSel").onchange = () => applyTheme($("themeSel").value);
 
-function fireNotif(title, body){
-  if (notifOn && "Notification" in window && Notification.permission === "granted"){ try { new Notification(title, { body }); } catch {} }
-}
-function setAlerts(alerts){
-  const bar = $("alertBar");
-  if (!alerts.length){ bar.className = "alertbar"; bar.textContent = ""; lastAlertKeys = new Set(); return; }
-  const crit = alerts.some(a => a.sev === "crit");
-  bar.className = "alertbar show " + (crit ? "crit" : "warn");
-  bar.innerHTML = alerts.map(a => (a.sev === "crit" ? "⛔ " : "⚠️ ") + esc(a.msg)).join("<br>");
-  for (const a of alerts) if (!lastAlertKeys.has(a.key)) fireNotif("BG02 " + (a.sev === "crit" ? "– kritisk" : "– varning"), a.msg);
-  lastAlertKeys = new Set(alerts.map(a => a.key));
-}
-function checkAlerts(d){
-  const a = [];
-  const chip = num(d.chipTemp), vr = num(d.vrTemp);
-  const acc = num(d.sharesAccepted) ?? 0, rej = num(d.sharesRejected) ?? 0;
-  const rr = (acc + rej) > 0 ? rej / (acc + rej) * 100 : 0;
-  if (chip != null && chip >= 85) a.push({ sev:"crit", key:"chip", msg:`Chiptemp ${f(chip,0)} °C – nära strypgränsen (90 °C).` });
-  else if (chip != null && chip >= 75) a.push({ sev:"warn", key:"chip", msg:`Chiptemp förhöjd: ${f(chip,0)} °C.` });
-  if (vr != null && vr >= 92) a.push({ sev:"crit", key:"vr", msg:`VR-temp ${f(vr,0)} °C – nära strypgränsen (95 °C).` });
-  else if (vr != null && vr >= 85) a.push({ sev:"warn", key:"vr", msg:`VR-temp förhöjd: ${f(vr,0)} °C.` });
-  if (rr >= 5) a.push({ sev:"crit", key:"rej", msg:`Hög avvisning: ${f(rr,1)} %.` });
-  else if (rr >= 2) a.push({ sev:"warn", key:"rej", msg:`Förhöjd avvisning: ${f(rr,1)} %.` });
-  if (d.isUsingFallbackStratum) a.push({ sev:"warn", key:"pool", msg:"Kör på reservpool – primära poolen svarar inte." });
-  setAlerts(a);
-}
-
-// --- Live-logg via WebSocket (/api/ws) ---
+// --- Live log via WebSocket (/api/ws) ---
 let logWS = null, logPaused = false, logLines = [], logRetry = null;
 function logConnect(){
   if (logWS) { try { logWS.close(); } catch(e){} }
   const st = $("logState");
-  st.className = "hint"; st.textContent = "· ansluter…";
+  st.className = "hint"; st.textContent = t("log_connecting");
   let ws;
-  try { ws = new WebSocket(`ws://${IP}/api/ws`); } catch(e){ st.className = "hint off"; st.textContent = "· kunde inte ansluta"; return; }
+  try { ws = new WebSocket(`ws://${IP}/api/ws`); } catch(e){ st.className = "hint off"; st.textContent = t("log_cannot"); return; }
   logWS = ws;
-  ws.onopen = () => { st.className = "hint ok"; st.textContent = "· ansluten"; };
+  ws.onopen = () => { st.className = "hint ok"; st.textContent = t("log_connected"); };
   ws.onmessage = (ev) => {
     if (logPaused) return;
-    const text = ("" + ev.data).replace(/\u001b\[[0-9;]*m/g, "");   // ta bort ANSI-färgkoder
+    const text = ("" + ev.data).replace(/\u001b\[[0-9;]*m/g, "");
     for (const line of text.split("\n")) if (line.trim() !== "") logLines.push(line);
     if (logLines.length > 400) logLines = logLines.slice(-400);
     const el = $("logOut");
@@ -671,13 +902,19 @@ function logConnect(){
     el.textContent = logLines.join("\n");
     if (atBottom) el.scrollTop = el.scrollHeight;
   };
-  ws.onclose = () => { st.className = "hint off"; st.textContent = "· frånkopplad – återansluter…"; clearTimeout(logRetry); logRetry = setTimeout(logConnect, 3000); };
+  ws.onclose = () => { st.className = "hint off"; st.textContent = t("log_disconnected"); clearTimeout(logRetry); logRetry = setTimeout(logConnect, 3000); };
   ws.onerror = () => { try { ws.close(); } catch(e){} };
 }
-$("logPause").onclick = () => { logPaused = !logPaused; $("logPause").textContent = logPaused ? "Återuppta" : "Pausa"; };
+$("logPause").onclick = () => { logPaused = !logPaused; $("logPause").textContent = logPaused ? t("resume") : t("pause"); };
 $("logClear").onclick = () => { logLines = []; $("logOut").textContent = ""; };
-logConnect();
 
+// init language, then run
+$("langSel").value = LANG;
+$("langSel").onchange = () => setLang($("langSel").value);
+applyStaticI18n();
+applyDynamicLabels();
+loadDifficulty();
+logConnect();
 start();
 </script>
 </body>

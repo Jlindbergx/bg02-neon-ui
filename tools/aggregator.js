@@ -3,12 +3,10 @@
 // Kör:  node aggregator.js    (lämna fönstret öppet)
 const http = require("http");
 
+// Edit this list to match your own miners (name + LAN IP).
 const MINERS = [
-  { name: "BG02 · NeonOS", ip: "192.168.0.5" },
-  { name: "Bitaxe 1", ip: "192.168.0.4" },
-  { name: "Bitaxe 2", ip: "192.168.0.54" },
-  { name: "Bitaxe 3", ip: "192.168.0.122" },
-  { name: "Bitaxe 4", ip: "192.168.0.252" }
+  { name: "BG02", ip: "192.168.1.100" },
+  { name: "Bitaxe 1", ip: "192.168.1.101" }
 ];
 const PORT = 8787;
 

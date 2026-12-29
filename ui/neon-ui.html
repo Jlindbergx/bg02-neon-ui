@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NeonOS · BG02</title>
 <style>
-:root{color-scheme:dark;--bg:#06040f;--line:#2e1d52;--pink:#ff3fa4;--cyan:#2ff3e0;--purple:#9b5cff;--orange:#ffa14a;--green:#5df2a8;--red:#ff5470;--muted:#a597c4;--r:20px}
+:root{color-scheme:dark;--bg:#06040f;--line:#2e1d52;--pink:#ff3fa4;--cyan:#2ff3e0;--purple:#9b5cff;--orange:#ffa14a;--green:#5df2a8;--red:#ff5470;--muted:#a597c4;--bg2:#0d0620;--glow1:#4a1677;--glow2:#0a5560;--glow3:#5a1a3c;--panel-a:#190e33ee;--panel-b:#0d0820ee;--r:20px}
 *{box-sizing:border-box}
-html{background:#06040f}
+html{background:var(--bg)}
 body{margin:0;min-height:100vh;color:#f6f0ff;font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
-background:radial-gradient(ellipse at 8% -12%,#4a1677 0,transparent 46%),radial-gradient(ellipse at 100% -5%,#0a5560 0,transparent 42%),radial-gradient(ellipse at 50% 120%,#5a1a3c 0,transparent 50%),linear-gradient(180deg,#0d0620,#06040f 70%);background-attachment:fixed}
+background:radial-gradient(ellipse at 8% -12%,var(--glow1) 0,transparent 46%),radial-gradient(ellipse at 100% -5%,var(--glow2) 0,transparent 42%),radial-gradient(ellipse at 50% 120%,var(--glow3) 0,transparent 50%),linear-gradient(180deg,var(--bg2),var(--bg) 70%);background-attachment:fixed}
 body::before{content:"";position:fixed;inset:auto 0 0 0;height:38vh;pointer-events:none;opacity:.18;
-background:linear-gradient(transparent 0 95%,#ff3fa4 95%) 0 0/100% 34px,linear-gradient(90deg,transparent 0 97%,#2ff3e0 97%) 0 0/60px 100%;
+background:linear-gradient(transparent 0 95%,var(--pink) 95%) 0 0/100% 34px,linear-gradient(90deg,transparent 0 97%,var(--cyan) 97%) 0 0/60px 100%;
 transform:perspective(500px) rotateX(60deg);transform-origin:bottom;mask-image:linear-gradient(transparent,#000)}
 main{max-width:1180px;margin:auto;padding:24px 18px 50px;position:relative}
 header{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
@@ -29,7 +29,7 @@ button:hover{border-color:var(--cyan)}
 #logOut{margin-top:10px;max-height:300px;overflow:auto;background:#09061a;border:1px solid var(--line);border-radius:12px;padding:12px;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;color:#bfe9ff;white-space:pre-wrap;word-break:break-word}
 #logState.ok{color:var(--green)}#logState.off{color:var(--muted)}
 .hero{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;margin-top:22px}
-.card{background:linear-gradient(150deg,#190e33ee,#0d0820ee);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;box-shadow:0 14px 40px #0007;position:relative;overflow:hidden}
+.card{background:linear-gradient(150deg,var(--panel-a),var(--panel-b));border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;box-shadow:0 14px 40px #0007;position:relative;overflow:hidden}
 .card.glow-p{box-shadow:0 0 0 1px #ff3fa422,0 14px 40px #0007,inset 0 0 60px #ff3fa411}
 .card.glow-c{box-shadow:0 0 0 1px #2ff3e022,0 14px 40px #0007,inset 0 0 60px #2ff3e011}
 .label{color:var(--muted);font-size:11px;letter-spacing:2px;text-transform:uppercase;font-weight:600}
@@ -106,6 +106,7 @@ button.sm{padding:6px 12px;font-size:13px}
 <section class="card settings" id="settings">
   <div class="label">Inställningar (sparas bara i den här webbläsaren)</div>
   <div class="row"><span>Aviseringar</span><button type="button" id="btnNotif">Skrivbordsaviseringar: av</button><span class="hint">Varnar vid överhettning, offline, hög avvisning eller reservpool.</span></div>
+  <div class="row"><span>Tema</span><select id="themeSel"><option value="neon">Neon (rosa/cyan)</option><option value="synthwave">Synthwave (lila)</option><option value="matrix">Matrix (grön)</option><option value="barnsten">Bärnsten (amber)</option><option value="is">Is (blå)</option><option value="mono">Mono (minimal)</option></select><span class="hint">Byter färgtema direkt. Sparas i webbläsaren.</span></div>
   <div class="row">
     <span>Minerns IP</span><input type="text" id="ip" size="18" spellcheck="false">
     <span>Uppdatera var</span>
@@ -361,12 +362,10 @@ async function poll(){
     }
   } finally { clearTimeout(to); }
 }
+// Default example list — opened on the miner itself, the dashboard uses its own
+// address automatically. Edit this list (or use the aggregator) to add your miners.
 const MINERS = [
-  { name: "BG02 · NeonOS", ip: "192.168.0.5" },
-  { name: "Bitaxe 1", ip: "192.168.0.4" },
-  { name: "Bitaxe 2", ip: "192.168.0.54" },
-  { name: "Bitaxe 3", ip: "192.168.0.122" },
-  { name: "Bitaxe 4", ip: "192.168.0.252" }
+  { name: "BG02", ip: "192.168.1.100" }
 ];
 async function fetchMiner(m){
   const ctrl = new AbortController(); const to = setTimeout(() => ctrl.abort(), 3500);
@@ -607,6 +606,24 @@ $("btnNotif").onclick = async () => {
   store.set("notif", notifOn ? "1" : "0"); renderNotifBtn();
 };
 renderNotifBtn();
+
+// --- Theme picker ---
+const THEMES = {
+  neon:      { "--bg":"#06040f","--bg2":"#0d0620","--line":"#2e1d52","--pink":"#ff3fa4","--cyan":"#2ff3e0","--purple":"#9b5cff","--muted":"#a597c4","--glow1":"#4a1677","--glow2":"#0a5560","--glow3":"#5a1a3c","--panel-a":"#190e33ee","--panel-b":"#0d0820ee" },
+  synthwave: { "--bg":"#0a0616","--bg2":"#140a26","--line":"#3a1d52","--pink":"#ff4fd0","--cyan":"#b06bff","--purple":"#7a3cff","--muted":"#b097c4","--glow1":"#4a1677","--glow2":"#5a1a6e","--glow3":"#5a1a3c","--panel-a":"#1a0e33ee","--panel-b":"#100820ee" },
+  matrix:    { "--bg":"#030a06","--bg2":"#061309","--line":"#14401f","--pink":"#39ff14","--cyan":"#00e5a0","--purple":"#1fd87a","--muted":"#7fb89a","--glow1":"#0c5a2a","--glow2":"#0a4d3a","--glow3":"#0e3b24","--panel-a":"#0a1f12ee","--panel-b":"#06130bee" },
+  barnsten:  { "--bg":"#0d0702","--bg2":"#160c04","--line":"#4a2f12","--pink":"#ff8a3d","--cyan":"#ffd24a","--purple":"#ff6a1f","--muted":"#c7a98a","--glow1":"#5a2f0c","--glow2":"#603f10","--glow3":"#4a2a0c","--panel-a":"#241408ee","--panel-b":"#160c04ee" },
+  is:        { "--bg":"#04070f","--bg2":"#08101f","--line":"#1d3a5a","--pink":"#4aa8ff","--cyan":"#7cf0ff","--purple":"#5b8cff","--muted":"#93a9c4","--glow1":"#163a6e","--glow2":"#0a4560","--glow3":"#1a2a5c","--panel-a":"#0e1a33ee","--panel-b":"#08101fee" },
+  mono:      { "--bg":"#0a0a0e","--bg2":"#121218","--line":"#2a2a33","--pink":"#e6e6ee","--cyan":"#4fd6e0","--purple":"#9aa0b0","--muted":"#8a8a98","--glow1":"#1a1a24","--glow2":"#14242a","--glow3":"#1a1a24","--panel-a":"#16161cee","--panel-b":"#0e0e12ee" }
+};
+function applyTheme(name){
+  const t = THEMES[name] || THEMES.neon;
+  for (const k in t) document.documentElement.style.setProperty(k, t[k]);
+  store.set("theme", name);
+}
+{ const saved = store.get("theme", "neon"); $("themeSel").value = saved; applyTheme(saved); }
+$("themeSel").onchange = () => applyTheme($("themeSel").value);
+
 function fireNotif(title, body){
   if (notifOn && "Notification" in window && Notification.permission === "granted"){ try { new Notification(title, { body }); } catch {} }
 }

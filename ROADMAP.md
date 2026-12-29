@@ -7,7 +7,6 @@ current build.
 | Feature | What it adds |
 |---|---|
 | **Magicminer branding** | Your logo, colours and name baked into the LCD and web UI (vendor look instead of "NeonOS"). |
-| **Theme picker** | Let owners switch between a few looks (neon / clean / dark) from the dashboard. |
 | **Custom fan-curve editor** | Set your own temp→fan% points instead of only auto/manual. |
 | **More / configurable LCD pages** | Add or reorder on-device screens (e.g. a pool page, a profit page). |
 | **Multi-language UI** | English, Chinese, Swedish — selectable. |
@@ -19,5 +18,6 @@ current build.
 Current build (shipped): 3-page neon LCD with live data, neon web dashboard
 with multi-miner overview, reject-rate warning, safe one-tap performance modes
 (Eco / Rec. / Boost), live log, safety alerts (overheat / offline / high-reject /
-fallback-pool, with optional desktop notifications), and network OTA flash tools. Mining firmware
+fallback-pool, with optional desktop notifications), 6 colour themes
+(neon / synthwave / matrix / amber / ice / mono), and network OTA flash tools. Mining firmware
 and the factory recovery partition are untouched.

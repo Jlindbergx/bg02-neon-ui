@@ -233,6 +233,8 @@ const L = {
     pool:"Pool", coin_pool:"Coin / pool", coin_hint:"Fills in URL + port. Then put your wallet address in Worker.",
     port:"Port", worker:"Worker", pass:"Pass", fallback_url:"Fallback URL", fallback_worker:"Fallback worker",
     perf_unlocked:"Performance (unlocked: 500–650 MHz, 1150–1300 mV · hardware protection stays on)",
+    perf_locked:"Performance: locked. This model is not verified with NeonOS yet, so frequency and voltage are left as the manufacturer set them.",
+    ota_locked_model:"Locked: BG02 files must not be flashed to this model.",
     frequency:"Frequency", core_voltage:"Core voltage", reset_default:"↺ Reset to default",
     auto_fan:"Automatic fan", manual_fan:"Manual fan %", flip_screen:"Flip screen",
     target_temp:"Target temperature", min_fan:"Min fan %", not_supported_fw:"(not supported on the BG02 firmware)",
@@ -305,6 +307,8 @@ const L = {
     pool:"Pool", coin_pool:"Coin / pool", coin_hint:"Fyller i URL + port. Lägg sedan din plånboksadress i Arbetare.",
     port:"Port", worker:"Arbetare", pass:"Lösen", fallback_url:"Reserv-URL", fallback_worker:"Reservarbetare",
     perf_unlocked:"Prestanda (upplåst: 500–650 MHz, 1150–1300 mV · hårdvaruskydd kvar)",
+    perf_locked:"Prestanda: låst. Modellen är inte provad med NeonOS än, så frekvens och spänning lämnas som tillverkaren ställt in dem.",
+    ota_locked_model:"Låst: BG02-filer får inte flashas på den här modellen.",
     frequency:"Frekvens", core_voltage:"Kärnspänning", reset_default:"↺ Återställ standard",
     auto_fan:"Automatisk fläkt", manual_fan:"Manuell fläkt %", flip_screen:"Vänd skärm",
     target_temp:"Måltemperatur", min_fan:"Lägsta fläkt %", not_supported_fw:"(stöds ej på BG02:s firmware)",
@@ -377,6 +381,8 @@ const L = {
     pool:"矿池", coin_pool:"币种 / 矿池", coin_hint:"自动填入 URL + 端口。然后在矿工处填入你的钱包地址。",
     port:"端口", worker:"矿工", pass:"密码", fallback_url:"备用 URL", fallback_worker:"备用矿工",
     perf_unlocked:"性能（已解锁：500–650 MHz，1150–1300 mV · 硬件保护仍启用）",
+    perf_locked:"性能：已锁定。此型号尚未经 NeonOS 验证，频率和电压保持厂商设置。",
+    ota_locked_model:"已锁定：BG02 文件不得刷入此型号。",
     frequency:"频率", core_voltage:"核心电压", reset_default:"↺ 恢复默认",
     auto_fan:"自动风扇", manual_fan:"手动风扇 %", flip_screen:"翻转屏幕",
     target_temp:"目标温度", min_fan:"最低风扇 %", not_supported_fw:"（BG02 固件不支持）",
@@ -457,6 +463,7 @@ let lastUptime = null, lastSessBest = null;
 const hist = []; const HIST_MAX = 720; let peak = 0;
 let lastLatency = null, lastData = null, netDiff = null;
 let isBG02 = true;   // auto-detected per device; gates BG02-specific tuning
+let isDual = false;  // BD03/BD04/BL04 (SHA-256 + Scrypt): not verified yet, so tuning and OTA stay locked
 
 const num = v => Number.isFinite(Number(v)) ? Number(v) : null;
 const f = (v, d=1) => v == null ? "—" : v.toFixed(d);
@@ -532,7 +539,15 @@ function render(d){
 
   $("ver").textContent = `${d.minerModel ?? d.ASICModel ?? "Miner"} · ${d.version ?? "—"}`;
   const model = String(d.minerModel || d.boardVersion || d.ASICModel || "");
-  isBG02 = /bg0?2|magicminer/i.test(model + " " + (d.hostname || "")) || d.neonosVendorPartition !== undefined;
+  { const who = model + " " + (d.hostname || "");
+    const maker = /magicminer|luckyaxe/i.test(who);
+    isDual = d.neonosVendorPartition === undefined && !/bg0?[12]/i.test(model) &&
+      (/\b(bd|bl)[-_ ]?0?\d/i.test(who) || (maker && /BM1370/i.test(d.ASICModel || "")));
+    isBG02 = !isDual && (/bg0?2|magicminer/i.test(who) || d.neonosVendorPartition !== undefined);
+    const lab = document.querySelector("[data-i18n='perf_unlocked']");
+    lab.textContent = t(isDual ? "perf_locked" : "perf_unlocked");
+    lab.nextElementSibling.style.display = isDual ? "none" : "";
+    $("btnFw").disabled = $("btnWww2").disabled = isDual; }
   if (d.neonosVendorPartition !== undefined)
     $("tagline").textContent = `MAGICMINER BG02 // NEONOS · boot ${d.neonosBootCount}/${d.neonosBootLimit} · ${d.neonosVendorPartition || "—"} ${d.neonosVendorVersion || ""}`;
   else
@@ -668,10 +683,9 @@ async function saveCfg(ev){
     const volt = e.voltSel.value === "custom" ? parseInt(e.voltCustom.value, 10) : parseInt(e.voltSel.value, 10);
     const fLo = isBG02 ? 500 : 100, fHi = isBG02 ? 650 : 1200;
     const vLo = isBG02 ? 1150 : 800, vHi = isBG02 ? 1300 : 1400;
-    if (!Number.isFinite(freq) || freq < fLo || freq > fHi) throw new Error(isBG02 ? t("freq_range_err") : t("range_err", t("frequency"), fLo, fHi));
-    if (!Number.isFinite(volt) || volt < vLo || volt > vHi) throw new Error(isBG02 ? t("volt_range_err") : t("range_err", t("core_voltage"), vLo, vHi));
-    body.frequency = freq;
-    body.coreVoltage = volt;
+    if (!isDual && (!Number.isFinite(freq) || freq < fLo || freq > fHi)) throw new Error(isBG02 ? t("freq_range_err") : t("range_err", t("frequency"), fLo, fHi));
+    if (!isDual && (!Number.isFinite(volt) || volt < vLo || volt > vHi)) throw new Error(isBG02 ? t("volt_range_err") : t("range_err", t("core_voltage"), vLo, vHi));
+    if (!isDual){ body.frequency = freq; body.coreVoltage = volt; }
     body.autofanspeed = e.autofanspeed.checked ? 1 : 0;
     body.fanspeed = vnum("fanspeed", 20, 100);
     body.flipscreen = e.flipscreen.checked ? 1 : 0;
@@ -686,6 +700,7 @@ async function saveCfg(ev){
   } catch (err) { $("cfgMsg").textContent = t("error", err.message); }
 }
 async function applyPreset(fq, v){
+  if (!isBG02) return;
   if (!ON_DEVICE){ $("tuneHint").textContent = t("open_from_miner"); return; }
   if (!confirm(t("preset_confirm", fq, v))) return;
   try {
@@ -744,6 +759,7 @@ async function unlockUpdate(){
   try { await fetch(`http://${IP}/api/system/up?t=10000000000&h=a35c10236a94a11a5f161f8081e5bf92`, { cache:"no-store" }); } catch {}
 }
 async function uploadBin(inputId, url, msgId, isApp){
+  if (isDual){ $(msgId).textContent = t("ota_locked_model"); return; }
   const file = $(inputId).files[0];
   if (!file){ $(msgId).textContent = t("choose_bin"); return; }
   const head = new Uint8Array(await file.slice(0,1).arrayBuffer());

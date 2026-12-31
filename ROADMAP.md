@@ -1,4 +1,4 @@
-# BG02 NeonOS — roadmap
+# BG02 NEONXEN OS — roadmap
 
 Features that can be built next for the BG02 display + web UI. Pick whatever
 fits Magicminer's plans; each is a self-contained addition on top of the
@@ -6,7 +6,7 @@ current build.
 
 | Feature | What it adds |
 |---|---|
-| **Magicminer branding** | Your logo, colours and name baked into the LCD and web UI (vendor look instead of "NeonOS"). |
+| **Magicminer branding** | Your logo, colours and name baked into the LCD and web UI (vendor look instead of "NEONXEN OS"). |
 | **Custom fan-curve editor** | Set your own temp→fan% points instead of only auto/manual. |
 | **More / configurable LCD pages** | Add or reorder on-device screens (e.g. a pool page, a profit page). |
 | **Fleet view** | Monitor and control several BG02s from one page (overview exists; this adds control). |

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NeonOS · BG02</title>
+<title>NEONXEN OS · BG02</title>
 <style>
 :root{color-scheme:dark;--bg:#06040f;--line:#2e1d52;--pink:#ff3fa4;--cyan:#2ff3e0;--purple:#9b5cff;--orange:#ffa14a;--green:#5df2a8;--red:#ff5470;--muted:#a597c4;--bg2:#0d0620;--glow1:#4a1677;--glow2:#0a5560;--glow3:#5a1a3c;--panel-a:#190e33ee;--panel-b:#0d0820ee;--r:20px}
 *{box-sizing:border-box}
@@ -78,7 +78,7 @@ footer{color:var(--muted);font-size:12px;margin-top:22px;text-align:center;lette
 <main>
 <header>
   <div>
-    <div class="logo"><span class="n">NEON</span><span class="o">OS</span></div>
+    <div class="logo"><span class="n">NEONXEN</span> <span class="o">OS</span></div>
     <div class="tag" id="tagline">MAGICMINER BG02 // NEON</div>
   </div>
   <div class="right">
@@ -214,7 +214,7 @@ footer{color:var(--muted);font-size:12px;margin-top:22px;text-align:center;lette
   <dl class="list" id="poolInfo"></dl>
 </section>
 
-<footer>NEON · BG02 · <span id="updated">—</span></footer>
+<footer>NEONXEN OS · <span id="updated">—</span></footer>
 </main>
 
 <script>
@@ -239,7 +239,7 @@ const L = {
     pool:"Pool", coin_pool:"Coin / pool", coin_hint:"Fills in URL + port. Then put your wallet address in Worker.",
     port:"Port", worker:"Worker", pass:"Pass", fallback_url:"Fallback URL", fallback_worker:"Fallback worker",
     perf_unlocked:"Performance (unlocked: 500–650 MHz, 1150–1300 mV · hardware protection stays on)",
-    perf_locked:"Performance: locked. This model is not verified with NeonOS yet, so frequency and voltage are left as the manufacturer set them.",
+    perf_locked:"Performance: locked. This model is not verified with NEONXEN OS yet, so frequency and voltage are left as the manufacturer set them.",
     ota_locked_model:"Locked: BG02 files must not be flashed to this model.",
     frequency:"Frequency", core_voltage:"Core voltage", reset_default:"↺ Reset to default",
     auto_fan:"Automatic fan", manual_fan:"Manual fan %", flip_screen:"Flip screen",
@@ -298,7 +298,7 @@ const L = {
     pool_alert:"Running on fallback pool – the primary pool is not responding.", offline_alert:"No contact with the miner ({0}).",
     notif_crit:"BG02 – critical", notif_warn:"BG02 – warning",
     err_no_response:"No response from <b>{0}</b> ({1}). Check that the computer is on the same network as the miner and that the IP is correct. If Chrome asks for access to <b>devices on the local network</b>, choose <b>Allow</b>. Open the page as a file in Chrome or Edge, not via an https address.",
-    safe_mode:"<b>NeonOS safe mode:</b> {0}. Core voltage is OFF and mining is disabled. Nothing is wrong with your settings – the hardware did not match the BG02 profile. Restore your backup with NeonOS WebFlash."
+    safe_mode:"<b>NEONXEN OS safe mode:</b> {0}. Core voltage is OFF and mining is disabled. Nothing is wrong with your settings – the hardware did not match the BG02 profile. Restore your backup with NEONXEN OS WebFlash."
   },
   sv: {
     mem:"ledigt minne", settings:"Inställningar", settings_sub:"Inställningar (sparas bara i den här webbläsaren)",
@@ -313,7 +313,7 @@ const L = {
     pool:"Pool", coin_pool:"Coin / pool", coin_hint:"Fyller i URL + port. Lägg sedan din plånboksadress i Arbetare.",
     port:"Port", worker:"Arbetare", pass:"Lösen", fallback_url:"Reserv-URL", fallback_worker:"Reservarbetare",
     perf_unlocked:"Prestanda (upplåst: 500–650 MHz, 1150–1300 mV · hårdvaruskydd kvar)",
-    perf_locked:"Prestanda: låst. Modellen är inte provad med NeonOS än, så frekvens och spänning lämnas som tillverkaren ställt in dem.",
+    perf_locked:"Prestanda: låst. Modellen är inte provad med NEONXEN OS än, så frekvens och spänning lämnas som tillverkaren ställt in dem.",
     ota_locked_model:"Låst: BG02-filer får inte flashas på den här modellen.",
     frequency:"Frekvens", core_voltage:"Kärnspänning", reset_default:"↺ Återställ standard",
     auto_fan:"Automatisk fläkt", manual_fan:"Manuell fläkt %", flip_screen:"Vänd skärm",
@@ -372,7 +372,7 @@ const L = {
     pool_alert:"Kör på reservpool – primära poolen svarar inte.", offline_alert:"Ingen kontakt med minern ({0}).",
     notif_crit:"BG02 – kritisk", notif_warn:"BG02 – varning",
     err_no_response:"Får inget svar från <b>{0}</b> ({1}). Kontrollera att datorn är på samma nätverk som minern och att IP-adressen stämmer. Om Chrome frågar om åtkomst till <b>enheter i lokalt nätverk</b> – välj <b>Tillåt</b>. Öppna sidan som fil i Chrome eller Edge, inte via en https-adress.",
-    safe_mode:"<b>NeonOS säkert läge:</b> {0}. Kärnspänningen är AV och mining är avstängd. Ingenting är fel med inställningarna – hårdvaran stämde inte med BG02-profilen. Återställ din backup med NeonOS WebFlash."
+    safe_mode:"<b>NEONXEN OS säkert läge:</b> {0}. Kärnspänningen är AV och mining är avstängd. Ingenting är fel med inställningarna – hårdvaran stämde inte med BG02-profilen. Återställ din backup med NEONXEN OS WebFlash."
   },
   zh: {
     mem:"可用内存", settings:"设置", settings_sub:"设置（仅保存在此浏览器）",
@@ -387,7 +387,7 @@ const L = {
     pool:"矿池", coin_pool:"币种 / 矿池", coin_hint:"自动填入 URL + 端口。然后在矿工处填入你的钱包地址。",
     port:"端口", worker:"矿工", pass:"密码", fallback_url:"备用 URL", fallback_worker:"备用矿工",
     perf_unlocked:"性能（已解锁：500–650 MHz，1150–1300 mV · 硬件保护仍启用）",
-    perf_locked:"性能：已锁定。此型号尚未经 NeonOS 验证，频率和电压保持厂商设置。",
+    perf_locked:"性能：已锁定。此型号尚未经 NEONXEN OS 验证，频率和电压保持厂商设置。",
     ota_locked_model:"已锁定：BG02 文件不得刷入此型号。",
     frequency:"频率", core_voltage:"核心电压", reset_default:"↺ 恢复默认",
     auto_fan:"自动风扇", manual_fan:"手动风扇 %", flip_screen:"翻转屏幕",
@@ -446,7 +446,7 @@ const L = {
     pool_alert:"正在使用备用矿池 – 主矿池无响应。", offline_alert:"与矿机无连接（{0}）。",
     notif_crit:"BG02 – 严重", notif_warn:"BG02 – 警告",
     err_no_response:"<b>{0}</b> 无响应（{1}）。请确认电脑与矿机在同一网络且 IP 正确。如果 Chrome 请求访问<b>本地网络设备</b>，请选择<b>允许</b>。请在 Chrome 或 Edge 中以文件方式打开页面，而非通过 https 地址。",
-    safe_mode:"<b>NeonOS 安全模式：</b>{0}。核心电压已关闭且已停止挖矿。你的设置没有问题 – 硬件与 BG02 配置不匹配。请用 NeonOS WebFlash 恢复你的备份。"
+    safe_mode:"<b>NEONXEN OS 安全模式：</b>{0}。核心电压已关闭且已停止挖矿。你的设置没有问题 – 硬件与 BG02 配置不匹配。请用 NEONXEN OS WebFlash 恢复你的备份。"
   }
 };
 let LANG = store.get("lang", "en"); if (!L[LANG]) LANG = "en";
@@ -603,9 +603,9 @@ function render(d){
     lab.nextElementSibling.style.display = isDual ? "none" : "";
     $("btnFw").disabled = $("btnWww2").disabled = isDual; }
   if (d.neonosVendorPartition !== undefined)
-    $("tagline").textContent = `MAGICMINER BG02 // NEONOS · boot ${d.neonosBootCount}/${d.neonosBootLimit} · ${d.neonosVendorPartition || "—"} ${d.neonosVendorVersion || ""}`;
+    $("tagline").textContent = `MAGICMINER BG02 // NEONXEN OS · boot ${d.neonosBootCount}/${d.neonosBootLimit} · ${d.neonosVendorPartition || "—"} ${d.neonosVendorVersion || ""}`;
   else
-    $("tagline").textContent = `${(model || "AXEOS").toUpperCase()} // NEONOS`;
+    $("tagline").textContent = `${(model || "AXEOS").toUpperCase()} // NEONXEN OS`;
   { const tc = $("tuneCard"); if (tc) tc.style.display = isBG02 ? "" : "none"; }
   { const mr = document.querySelector("[data-i18n='mfr_rec']"); if (mr) mr.style.visibility = isBG02 ? "" : "hidden"; }
   $("sys").textContent = `${d.wifiStatus ?? ""} · ${t("mem")} ${num(d.freeHeap) != null ? Math.round(num(d.freeHeap)/1024) + " KB" : "—"}${d.allowUpdate === 0 ? " · OTA" : ""}`;

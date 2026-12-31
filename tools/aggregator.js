@@ -1,4 +1,4 @@
-// NeonOS-samlare – läser alla minrar server-sida (ingen CORS) och serverar
+// NEONXEN OS-samlare – läser alla minrar server-sida (ingen CORS) och serverar
 // en kombinerad feed som neon-dashboarden kan läsa. Inga beroenden.
 // Kör:  node aggregator.js    (lämna fönstret öppet)
 const http = require("http");
@@ -30,7 +30,7 @@ http.createServer(async (req, res) => {
     res.end(JSON.stringify(data));
   } else { res.statusCode = 404; res.end("not found"); }
 }).listen(PORT, () => {
-  console.log("NeonOS-samlare kor pa:  http://localhost:" + PORT + "/all");
+  console.log("NEONXEN OS-samlare kor pa:  http://localhost:" + PORT + "/all");
   console.log("I dashboarden: Installningar -> Aggregator-URL -> http://<DEN-HAR-DATORNS-IP>:" + PORT);
   console.log("Lamna detta fonster oppet. Avsluta med Ctrl+C.");
 });

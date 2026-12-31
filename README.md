@@ -1,4 +1,4 @@
-# BG02 Neon UI + Network Update Tool
+# NEONXEN OS for the Magicminer BG02
 
 A neon / Vice-City themed web interface for the **Magicminer BG02** (9 × BM1368),
 plus simple tools to flash it to any BG02 **over Wi-Fi / the local network — no
@@ -9,7 +9,7 @@ use — it only swaps the web UI and (optionally) the colour LCD display. The
 mining firmware and its thermal / over-current protection are untouched, and a
 bad flash always recovers via `/recovery`.
 
-![NeonOS dashboard for the BG02](docs/screenshots/dashboard.jpg)
+![NEONXEN OS dashboard for the BG02](docs/screenshots/dashboard.jpg)
 
 ## Quick start
 

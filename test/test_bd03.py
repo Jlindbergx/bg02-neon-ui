@@ -62,5 +62,49 @@ with sync_playwright() as p:
             ok(f"{name}: save still sends frequency and voltage", len(state["patch"]) == 1 and state["patch"][0].get("frequency") == 525 and state["patch"][0].get("coreVoltage") == 1150, (state["patch"], pg.evaluate("$('cfgMsg').textContent")))
             ok(f"{name}: OTA buttons enabled", not pg.evaluate("$('btnFw').disabled || $('btnWww2').disabled"))
         ok(f"{name}: no page errors", errs == [], errs); c.close()
+    # A BD03 as its firmware v0.7.0 answers: no /api/system/info (redirect to the page), data in /api/overview, LTC in GH/s
+    OV = dict(model_name="BD03", hostname="Magicminer", asic_model="BM1370", fw_version="v0.7.0", hashrate_ghs=1712.4, hashrate_10m_ghs=1690.0,
+              power_watts=30.0, voltage_mv=12050, temp_vr=61, temp_cores=[58.5, -1, -1, -1], fan_speed_pct=45, fan1_rpm=3100, fan_auto=2,
+              freq_target_mhz=800, voltage_target_mv=1200, voltage_actual_mv=1195, best_diff=1234567890, best_diff_session=4321, uptime_sec=3700,
+              shares_accepted=20, shares_rejected=0, stratum_url="pool.example", stratum_port=3333, stratum_user="addr.w1", stratum={"using_secondary": False},
+              hash_stats={"asics": [{"total_ghs": 1712.4, "error_count": 0}]},
+              ltc=dict(hashrate_ghs=0.1084, hashrate_1h_ghs=0.107, power_watts=48.0, temp_vr=64, freq_target_mhz=2200, voltage_target_mv=1300,
+                       shares_accepted=7, shares_rejected=1, best_diff=99000, stratum_url="<b>ltc.example</b>", stratum_port=3334, stratum_user="ltcaddr.w1"))
+    hits = []; mode = {"ov": OV, "down": False}
+    class BD(H):
+        def cors(self, code, body=b"", ct="application/json", loc=None):
+            self.send_response(code); self.send_header("access-control-allow-origin", "*"); self.send_header("content-type", ct)
+            if loc: self.send_header("location", loc)
+            self.send_header("content-length", str(len(body))); self.end_headers(); self.wfile.write(body)
+        def do_GET(self):
+            p = self.path.split("?")[0]; hits.append(p)
+            if mode["down"]: return self.cors(503)
+            if p == "/api/overview": return self.cors(200, json.dumps(mode["ov"]).encode())
+            if p == "/": return self.cors(200, b"<html>vendor page</html>", "text/html")
+            self.cors(302, loc="/")
+    bd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), BD); threading.Thread(target=bd.serve_forever, daemon=True).start()
+    state.update(info={"minerModel": "BG02"}, patch=[], post=[]); c = b.new_context(); pg = c.new_page(); errs = []
+    pg.on("pageerror", lambda e: errs.append(str(e))); pg.route("https://**", lambda r: r.abort())
+    pg.goto(f"http://127.0.0.1:{srv.server_port}/?ip=127.0.0.1:{bd.server_port}"); pg.wait_for_function("lastData !== null")
+    tx = lambda i: pg.evaluate(f"$('{i}').textContent").strip()
+    ok("overview: recognised as dual miner", pg.evaluate("[isBG02, isDual]") == [False, True])
+    ok("overview: SHA-256 1.71 TH/s", tx("hash") == "1.71 TH/s", tx("hash"))
+    ok("overview: LTC 108.4 MH/s", tx("ltcHash") == "108.4 MH/s" and pg.evaluate("$('ltcCard').style.display") == "", tx("ltcHash"))
+    ok("overview: total power, efficiency on SHA part only", tx("power") == "78.0W" and tx("eff") == "17.5 J/TH", (tx("power"), tx("eff")))
+    ok("overview: temperatures", tx("chipT") == "58.5°C" and tx("vrT") == "61°C", (tx("chipT"), tx("vrT")))
+    ok("overview: missing board sensor is unknown, not 0", tx("boardT") == "—", tx("boardT"))
+    ok("overview: unknown overheat state is not shown as off", tx("overheat") == "—", tx("overheat"))
+    ok("overview: best difficulty", tx("best") == "1.23G", tx("best"))
+    ok("overview: pool text is escaped", pg.evaluate("!$('ltcInfo').querySelector('b')") and "<b>ltc.example</b>:3334" in tx("ltcInfo"))
+    ok("overview: settings are read-only", pg.evaluate("$('cfgForm').style.display") == "none")
+    hits.clear(); pg.evaluate("poll()"); pg.wait_for_timeout(300)
+    ok("overview: later polls go straight to /api/overview", hits == ["/api/overview"], hits)
+    if len(sys.argv) > 2: pg.set_viewport_size({"width": 1280, "height": 1500}); pg.screenshot(path=sys.argv[2], full_page=True)
+    mode["ov"] = {**OV, "temp_cores": [-1], "temp_vr": -1}; mode["ov"].pop("ltc"); pg.evaluate("poll()"); pg.wait_for_timeout(300)
+    ok("overview: dead sensors are unknown and LTC card hides", tx("chipT") == "—" and tx("vrT") == "—" and pg.evaluate("$('ltcCard').style.display") == "none", (tx("chipT"), tx("vrT")))
+    mode["down"] = True; pg.evaluate("poll().then(poll)"); pg.wait_for_timeout(500)
+    ok("overview: no contact is reported", "show" in pg.evaluate("$('err').className"))
+    ok("overview: nothing was written to the miner", state["patch"] == [] and state["post"] == [])
+    ok("overview: no page errors", errs == [], errs); c.close(); bd.shutdown()
     b.close()
 srv.shutdown(); print(f"{total - fails}/{total} passed"); sys.exit(bool(fails))

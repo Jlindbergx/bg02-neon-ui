@@ -119,7 +119,7 @@ footer{color:var(--muted);font-size:12px;margin-top:22px;text-align:center;lette
       <button type="button" class="sm" id="btnReset" data-i18n="reset_default">↺ Reset to default</button>
     </div>
     <div class="row"><label><input type="checkbox" name="autofanspeed"> <span data-i18n="auto_fan">Automatic fan</span></label><span data-i18n="manual_fan">Manual fan %</span><input type="text" name="fanspeed" size="4"><label><input type="checkbox" name="flipscreen"> <span data-i18n="flip_screen">Flip screen</span></label></div>
-    <div class="row" style="opacity:.45"><span data-i18n="target_temp">Target temperature</span><input type="range" min="40" max="75" value="60" disabled><span data-i18n="min_fan">Min fan %</span><input type="range" min="10" max="100" value="40" disabled><span class="hint" data-i18n="not_supported_fw">(not supported on the BG02 firmware)</span></div>
+    <div class="row"><span data-i18n="target_temp">Target temperature</span><input type="range" name="temptarget" id="temptarget" min="45" max="80" value="60"><output id="temptargetVal">60 °C</output><span data-i18n="min_fan">Min fan %</span><input type="range" name="minfanspeed" id="minfanspeed" min="40" max="100" value="50"><output id="minfanspeedVal">50 %</output><span class="hint" data-i18n="auto_fan_hint">(active in automatic mode)</span></div>
     <div class="label" style="margin-top:14px" data-i18n="wifi_keep">WiFi (leave blank to keep)</div>
     <div class="row"><span>SSID</span><input type="text" name="ssid" size="18"><span data-i18n="password">Password</span><input type="password" name="wifiPass" size="18" autocomplete="new-password"></div>
     <div class="label" style="margin-top:14px" data-i18n="firmware_ota">Firmware (OTA – wireless update)</div>
@@ -649,6 +649,8 @@ function fillForm(d){
   setPerf(num(d.frequency) ?? 600, num(d.coreVoltage) ?? 1250);
   F().elements.autofanspeed.checked = !!d.autofanspeed;
   F().elements.flipscreen.checked = !!d.flipscreen;
+  if (F().elements.temptarget){ const tt = num(d.temptarget) ?? 60; F().elements.temptarget.value = tt; const o=$("temptargetVal"); if(o) o.textContent = tt+" °C"; }
+  if (F().elements.minfanspeed){ const mf = num(d.minfanspeed) ?? 50; F().elements.minfanspeed.value = mf; const o=$("minfanspeedVal"); if(o) o.textContent = mf+" %"; }
 }
 function showSafe(d){
   const el = $("safe");
@@ -674,6 +676,8 @@ async function saveCfg(ev){
     body.coreVoltage = volt;
     body.autofanspeed = e.autofanspeed.checked ? 1 : 0;
     body.fanspeed = vnum("fanspeed", 20, 100);
+    if (e.temptarget) body.temptarget = parseInt(e.temptarget.value, 10);
+    if (e.minfanspeed) body.minfanspeed = parseInt(e.minfanspeed.value, 10);
     body.flipscreen = e.flipscreen.checked ? 1 : 0;
     if (e.ssid.value.trim()) body.ssid = e.ssid.value.trim();
     if (e.wifiPass.value) body.wifiPass = e.wifiPass.value;
@@ -725,6 +729,8 @@ function buildCoins(){
 function buildSelects(){
   $("freqSel").innerHTML = FREQS.map(v => `<option value="${v}">${v} MHz${v===600?t("opt_stable"):""}</option>`).join("") + `<option value="custom">${t("custom_val")}</option>`;
   $("voltSel").innerHTML = VOLTS.map(v => `<option value="${v}">${v} mV${v===1250?t("opt_default"):""}</option>`).join("") + `<option value="custom">${t("custom_val")}</option>`;
+  { const tt=$("temptarget"); if(tt) tt.oninput=()=>{ const o=$("temptargetVal"); if(o) o.textContent = tt.value+" °C"; };
+    const mf=$("minfanspeed"); if(mf) mf.oninput=()=>{ const o=$("minfanspeedVal"); if(o) o.textContent = mf.value+" %"; }; }
   $("freqSel").onchange = () => { $("freqCustom").style.display = $("freqSel").value === "custom" ? "" : "none"; };
   $("voltSel").onchange = () => { $("voltCustom").style.display = $("voltSel").value === "custom" ? "" : "none"; };
 }

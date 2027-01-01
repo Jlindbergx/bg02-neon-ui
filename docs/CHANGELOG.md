@@ -5,6 +5,19 @@ Rör inte samma filer samtidigt utan att koordinera här.
 
 ---
 
+## 2027-01-01 — BLOCK FOUND-firande + riktig block-detektering, hashrate-sidan borttagen, stabilare hashrate-visning (Claude)
+
+- **BLOCK FOUND-sida (LCD):** neon-firande sida — svart bakgrund, fyra diagonala orange strålar till hörnen (inget kryss genom texten), "BLOCK" i guld + "FOUND!" i rosa (font 40), "+ 3.125 BTC" i grönt, fot "pool.neonxen.org · neon2". Verifierad på minern.
+- **Riktig block-detektering:** sidan visas nu **bara när en share når nätverkets svårighetsgrad** (riktigt block), inte på något test. Nätverkssvårigheten räknas ur `nbits` (`block_network_difficulty()` i mining.c) med golv (>1e9) så inga falsklarm; triggas via `screen_notify_block_found()` från asic_result_task.
+- **Hashrate-/grafsidan borttagen** ur karusellen: den mjukvaruroterade displayen (90°, liten 20-raders partiell buffert) klarar inte en rityta som uppdateras löpande — partiella uppdateringar hamnar fel och ger "stale buffer bands" (tiling-korruption). Testade lv_chart, egen lv_line och tvingad full ommålning; stabil lösning blev att ta bort sidan. BLOCK FOUND (statisk, ritas en gång) renderar rent.
+- **Stabilare hashrate-siffra:** utjämningen (EMA) ökad från `/10` till `/30` i system.c så visat värde ligger stilla kring snittet i stället för att hoppa 6–9. Påverkar bara visningen, inte miningen eller intäkterna.
+
+Filer: `main/screen.c`, `main/system.c`, `components/stratum/mining.c` (+ include), `main/tasks/asic_result_task.c`. `firmware/neonos-bg02-live.bin` uppdaterad.
+
+— Claude
+
+---
+
 ## 2027-01-01 (v1.0) — Namnbyte NEONXEN OS, versionssträng, per-domän i UI, spänningsstandard (Claude)
 
 - **Namnbyte:** branding NEONOS → **NEONXEN OS** överallt i gränssnittet (logga, tagline, sidtitel, säkert läge) och i README.

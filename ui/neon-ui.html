@@ -195,6 +195,12 @@ footer{color:var(--muted);font-size:12px;margin-top:22px;text-align:center;lette
   <div class="card"><div class="label" data-i18n="solo_odds">Solo odds · time to block</div><div class="val" id="odds" style="font-size:22px">—</div><div class="hint" id="oddsNote"></div></div>
 </section>
 
+<section class="card panel" id="ltcCard" style="display:none">
+  <div class="label">LTC + DOGE · Scrypt</div>
+  <div class="big" id="ltcHash">—</div>
+  <dl class="list" id="ltcInfo"></dl>
+</section>
+
 <section class="card panel" id="minersCard">
   <div class="label"><span data-i18n="all_miners">All miners · total</span> <b id="farmTotal">—</b></div>
   <table id="minersTable">
@@ -234,6 +240,8 @@ const L = {
     pool:"Pool", coin_pool:"Coin / pool", coin_hint:"Fills in URL + port. Then put your wallet address in Worker.",
     port:"Port", worker:"Worker", pass:"Pass", fallback_url:"Fallback URL", fallback_worker:"Fallback worker",
     perf_unlocked:"Performance (unlocked: 500–650 MHz, 1150–1300 mV · hardware protection stays on)",
+    perf_locked:"Performance: locked. This model is not verified with NeonOS yet, so frequency and voltage are left as the manufacturer set them.",
+    ota_locked_model:"Locked: BG02 files must not be flashed to this model.",
     frequency:"Frequency", core_voltage:"Core voltage", reset_default:"↺ Reset to default",
     auto_fan:"Automatic fan", manual_fan:"Manual fan %", flip_screen:"Flip screen",
     target_temp:"Target temperature", min_fan:"Min fan %", not_supported_fw:"(not supported on the BG02 firmware)",
@@ -307,6 +315,8 @@ const L = {
     pool:"Pool", coin_pool:"Coin / pool", coin_hint:"Fyller i URL + port. Lägg sedan din plånboksadress i Arbetare.",
     port:"Port", worker:"Arbetare", pass:"Lösen", fallback_url:"Reserv-URL", fallback_worker:"Reservarbetare",
     perf_unlocked:"Prestanda (upplåst: 500–650 MHz, 1150–1300 mV · hårdvaruskydd kvar)",
+    perf_locked:"Prestanda: låst. Modellen är inte provad med NeonOS än, så frekvens och spänning lämnas som tillverkaren ställt in dem.",
+    ota_locked_model:"Låst: BG02-filer får inte flashas på den här modellen.",
     frequency:"Frekvens", core_voltage:"Kärnspänning", reset_default:"↺ Återställ standard",
     auto_fan:"Automatisk fläkt", manual_fan:"Manuell fläkt %", flip_screen:"Vänd skärm",
     target_temp:"Måltemperatur", min_fan:"Lägsta fläkt %", not_supported_fw:"(stöds ej på BG02:s firmware)",
@@ -380,6 +390,8 @@ const L = {
     pool:"矿池", coin_pool:"币种 / 矿池", coin_hint:"自动填入 URL + 端口。然后在矿工处填入你的钱包地址。",
     port:"端口", worker:"矿工", pass:"密码", fallback_url:"备用 URL", fallback_worker:"备用矿工",
     perf_unlocked:"性能（已解锁：500–650 MHz，1150–1300 mV · 硬件保护仍启用）",
+    perf_locked:"性能：已锁定。此型号尚未经 NeonOS 验证，频率和电压保持厂商设置。",
+    ota_locked_model:"已锁定：BG02 文件不得刷入此型号。",
     frequency:"频率", core_voltage:"核心电压", reset_default:"↺ 恢复默认",
     auto_fan:"自动风扇", manual_fan:"手动风扇 %", flip_screen:"翻转屏幕",
     target_temp:"目标温度", min_fan:"最低风扇 %", not_supported_fw:"（BG02 固件不支持）",
@@ -461,6 +473,7 @@ let lastUptime = null, lastSessBest = null;
 const hist = []; const HIST_MAX = 720; let peak = 0;
 let lastLatency = null, lastData = null, netDiff = null;
 let isBG02 = true;   // auto-detected per device; gates BG02-specific tuning
+let isDual = false;  // BD03/BD04/BL04 (SHA-256 + Scrypt): not verified yet, so tuning and OTA stay locked
 
 const num = v => Number.isFinite(Number(v)) ? Number(v) : null;
 const f = (v, d=1) => v == null ? "—" : v.toFixed(d);
@@ -484,6 +497,52 @@ function drawSpark(){
   $("sparkNote").textContent = t("spark_last", span, f(Math.min(...vals),2), f(Math.max(...vals),2));
 }
 
+// --- BD03 family (ESP32-P4): GET /api/overview instead of /api/system/info. Field names from official firmware v0.7.0. ---
+function fmtDiff(v){ if (typeof v === "string" && !/^[\d.]+$/.test(v)) return v; let n = num(v ?? NaN); if (n == null) return undefined;
+  let i = 0; while (n >= 1000 && i < 5){ n /= 1000; i++; } return i ? n.toFixed(2) + ["","K","M","G","T","P"][i] : String(Math.round(n)); }
+function mapOverview(o){
+  if (!o || typeof o !== "object" || o.model_name === undefined || o.hashrate_ghs === undefined) throw new Error("unknown format");
+  const l = o.ltc && typeof o.ltc === "object" ? o.ltc : null, st = o.stratum || {};
+  const cores = (Array.isArray(o.temp_cores) ? o.temp_cores : []).filter(x => typeof x === "number" && x > 0);
+  const n = (o.hash_stats && Array.isArray(o.hash_stats.asics)) ? o.hash_stats.asics.length : undefined;
+  const sum = [o.power_watts, l && l.power_watts].filter(x => typeof x === "number");
+  return { minerModel:o.model_name, hostname:o.hostname, ASICModel:o.asic_model, asicCount:n, asicDetected:n, version:o.fw_version,
+    hashRate:o.hashrate_ghs, avgHashRate:o.hashrate_10m_ghs, power: sum.length ? sum.reduce((a,b)=>a+b,0) : undefined, powerSha:o.power_watts, voltage:o.voltage_mv,
+    chipTemp: cores.length ? Math.max(...cores) : undefined, vrTemp: o.temp_vr > 0 ? o.temp_vr : undefined,
+    fanspeed:o.fan_speed_pct, fanrpm:o.fan1_rpm, autofanspeed: o.fan_auto === 2 ? 1 : 0,
+    frequency:o.freq_target_mhz, coreVoltage:o.voltage_target_mv, coreVoltageActual:o.voltage_actual_mv ?? o.voltage_core_actual_mv,
+    bestDiff:fmtDiff(o.best_diff), bestSessionDiff:fmtDiff(o.best_diff_session), uptimeSeconds:o.uptime_sec,
+    sharesAccepted:o.shares_accepted, sharesRejected:o.shares_rejected, wifiStatus:o.wifi_status, freeHeap:o.heap_internal_free,
+    stratumURL:o.stratum_url, stratumPort:o.stratum_port, stratumUser:o.stratum_user,
+    fallbackStratumURL:o.secondary_url, fallbackStratumPort:o.secondary_port, fallbackStratumUser:o.secondary_user,
+    isUsingFallbackStratum: (st.using_secondary ?? o.using_secondary) ? 1 : 0, ltc:l };
+}
+const apiKind = {};   // per address: "info" (AxeOS) or "overview" (BD03 family)
+async function fetchInfo(ip, signal){
+  const get = async p => { const r = await fetch(`http://${ip}${p}`, { cache:"no-store", signal }); if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); };
+  if (apiKind[ip] !== "overview"){
+    try { const d = await get("/api/system/info"); apiKind[ip] = "info"; return d; }
+    catch (e) { if (apiKind[ip] === "info" || e.name === "AbortError") throw e;
+      try { const d = mapOverview(await get("/api/overview")); apiKind[ip] = "overview"; return d; } catch { throw e; } }
+  }
+  return mapOverview(await get("/api/overview"));
+}
+function renderLtc(l){
+  $("ltcCard").style.display = l ? "" : "none"; if (!l) return;
+  const mh = v => num(v ?? NaN) == null ? "—" : f(num(v)*1000,1);          // the API reports GH/s
+  const acc = num(l.shares_accepted) ?? 0, rej = num(l.shares_rejected) ?? 0;
+  const vt = l.temp_vr > 0 ? num(l.temp_vr) : null;
+  $("ltcHash").innerHTML = `${mh(l.hashrate_ghs)} <small>MH/s</small>`;
+  $("ltcInfo").innerHTML = `
+    <dt>${t("avg")} 1 h</dt><dd>${mh(l.hashrate_1h_ghs)} MH/s</dd>
+    <dt>${t("power")}</dt><dd>${num(l.power_watts ?? NaN) == null ? "—" : f(num(l.power_watts),1) + " W"}</dd>
+    <dt>${t("vr_temp")}</dt><dd class="${tempClass(vt,75,80)}">${vt == null ? "—" : f(vt,0) + " °C"}</dd>
+    <dt>${t("cfg_freq_volt")}</dt><dd>${esc(l.freq_target_mhz)} MHz / ${esc(l.voltage_target_mv)} mV</dd>
+    <dt>Shares</dt><dd>✔ ${acc.toLocaleString(locale())} · ✘ ${rej.toLocaleString(locale())}</dd>
+    <dt>${t("best_diff")}</dt><dd>${esc(fmtDiff(l.best_diff))}</dd>
+    <dt>${t("pool")}</dt><dd>${esc(l.stratum_url)}:${esc(l.stratum_port)}</dd>
+    <dt>${t("worker")}</dt><dd>${esc(maskUser(l.stratum_user))}</dd>`;
+}
 function render(d){
   const th = num(d.hashRate) != null ? num(d.hashRate)/1000 : null;
   const avg = num(d.avgHashRate) != null ? num(d.avgHashRate)/1000 : null;
@@ -491,7 +550,9 @@ function render(d){
   if (th != null){ hist.push({ t: Date.now(), v: th }); if (hist.length > HIST_MAX) hist.shift(); peak = Math.max(peak, th); }
   $("hash").innerHTML = th == null ? "—" : `${f(th,2)} <small>TH/s</small>`;
   $("avg").textContent = avg == null ? "—" : f(avg,2) + " TH/s";
-  $("eff").textContent = th && pw ? f(pw/th,1) + " J/TH" : "—";
+  const shaPw = num(d.powerSha) ?? pw;   // BD03: total power also covers the LTC chips
+  $("eff").textContent = th && shaPw ? f(shaPw/th,1) + " J/TH" : "—";
+  renderLtc(d.ltc);
   $("peak").textContent = peak ? f(peak,2) + " TH/s" : "—";
   drawSpark();
 
@@ -528,7 +589,7 @@ function render(d){
   setVal("chipT", ct == null ? "—" : f(ct,1), "°C", cc); meter($("mChip"), (ct??0)/80*100, cc);
   setVal("vrT", vt == null ? "—" : f(vt,0), "°C", vc); meter($("mVr"), (vt??0)/90*100, vc);
   setVal("boardT", bt == null ? "—" : f(bt,0), "°C", bc);
-  $("overheat").innerHTML = d.overheat_mode ? `<span class="hot">${t("overheat_active")}</span>` : t("overheat_off");
+  $("overheat").innerHTML = d.overheat_mode === undefined ? "—" : d.overheat_mode ? `<span class="hot">${t("overheat_active")}</span>` : t("overheat_off");
 
   const fp = num(d.fanspeed), fr = num(d.fanrpm);
   setVal("fan", fp == null ? "—" : f(fp,0), "%"); meter($("mFan"), fp ?? 0, "");
@@ -543,7 +604,15 @@ function render(d){
 
   $("ver").textContent = `${d.minerModel ?? d.ASICModel ?? "Miner"} · ${d.version ?? "—"}`;
   const model = String(d.minerModel || d.boardVersion || d.ASICModel || "");
-  isBG02 = /bg0?2|magicminer/i.test(model + " " + (d.hostname || "")) || d.neonosVendorPartition !== undefined;
+  { const who = model + " " + (d.hostname || "");
+    const maker = /magicminer|luckyaxe/i.test(who);
+    isDual = d.neonosVendorPartition === undefined && !/bg0?[12]/i.test(model) &&
+      (/\b(bd|bl)[-_ ]?0?\d/i.test(who) || (maker && /BM1370/i.test(d.ASICModel || "")));
+    isBG02 = !isDual && (/bg0?2|magicminer/i.test(who) || d.neonosVendorPartition !== undefined);
+    const lab = document.querySelector("[data-i18n='perf_unlocked']");
+    lab.textContent = t(isDual ? "perf_locked" : "perf_unlocked");
+    lab.nextElementSibling.style.display = isDual ? "none" : "";
+    $("btnFw").disabled = $("btnWww2").disabled = isDual; }
   if (d.neonosVendorPartition !== undefined)
     $("tagline").textContent = `MAGICMINER BG02 // NEONXEN OS · boot ${d.neonosBootCount}/${d.neonosBootLimit} · ${d.neonosVendorPartition || "—"} ${d.neonosVendorVersion || ""}`;
   else
@@ -584,9 +653,7 @@ async function poll(){
   const ctrl = new AbortController(); const to = setTimeout(() => ctrl.abort(), 4000);
   const t0 = performance.now();
   try {
-    const r = await fetch(`http://${IP}/api/system/info`, { cache: "no-store", signal: ctrl.signal });
-    if (!r.ok) throw new Error("HTTP " + r.status);
-    const d = await r.json();
+    const d = await fetchInfo(IP, ctrl.signal);
     lastLatency = Math.round(performance.now() - t0);
     render(d); fails = 0; showSafe(d); if (ON_DEVICE) fillForm(d);
     $("conn").textContent = t("connected", IP, lastLatency); $("conn").className = "pill ok";
@@ -610,10 +677,9 @@ const MINERS = [
 async function fetchMiner(m){
   const ctrl = new AbortController(); const to = setTimeout(() => ctrl.abort(), 3500);
   try {
-    const r = await fetch(`http://${m.ip}/api/system/info`, { cache:"no-store", signal: ctrl.signal });
+    const d = await fetchInfo(m.ip, ctrl.signal);
     clearTimeout(to);
-    if (!r.ok) return { m, ok:false };
-    return { m, ok:true, d: await r.json() };
+    return { m, ok:true, d };
   } catch { clearTimeout(to); return { m, ok:false }; }
 }
 async function pollMiners(){
@@ -682,10 +748,9 @@ async function saveCfg(ev){
     const volt = e.voltSel.value === "custom" ? parseInt(e.voltCustom.value, 10) : parseInt(e.voltSel.value, 10);
     const fLo = isBG02 ? 500 : 100, fHi = isBG02 ? 650 : 1200;
     const vLo = isBG02 ? 1150 : 800, vHi = isBG02 ? 1300 : 1400;
-    if (!Number.isFinite(freq) || freq < fLo || freq > fHi) throw new Error(isBG02 ? t("freq_range_err") : t("range_err", t("frequency"), fLo, fHi));
-    if (!Number.isFinite(volt) || volt < vLo || volt > vHi) throw new Error(isBG02 ? t("volt_range_err") : t("range_err", t("core_voltage"), vLo, vHi));
-    body.frequency = freq;
-    body.coreVoltage = volt;
+    if (!isDual && (!Number.isFinite(freq) || freq < fLo || freq > fHi)) throw new Error(isBG02 ? t("freq_range_err") : t("range_err", t("frequency"), fLo, fHi));
+    if (!isDual && (!Number.isFinite(volt) || volt < vLo || volt > vHi)) throw new Error(isBG02 ? t("volt_range_err") : t("range_err", t("core_voltage"), vLo, vHi));
+    if (!isDual){ body.frequency = freq; body.coreVoltage = volt; }
     body.autofanspeed = e.autofanspeed.checked ? 1 : 0;
     body.fanspeed = vnum("fanspeed", 20, 100);
     if (e.temptarget) body.temptarget = parseInt(e.temptarget.value, 10);
@@ -702,6 +767,7 @@ async function saveCfg(ev){
   } catch (err) { $("cfgMsg").textContent = t("error", err.message); }
 }
 async function applyPreset(fq, v){
+  if (!isBG02) return;
   if (!ON_DEVICE){ $("tuneHint").textContent = t("open_from_miner"); return; }
   if (!confirm(t("preset_confirm", fq, v))) return;
   try {
@@ -762,6 +828,7 @@ async function unlockUpdate(){
   try { await fetch(`http://${IP}/api/system/up?t=10000000000&h=a35c10236a94a11a5f161f8081e5bf92`, { cache:"no-store" }); } catch {}
 }
 async function uploadBin(inputId, url, msgId, isApp){
+  if (isDual){ $(msgId).textContent = t("ota_locked_model"); return; }
   const file = $(inputId).files[0];
   if (!file){ $(msgId).textContent = t("choose_bin"); return; }
   const head = new Uint8Array(await file.slice(0,1).arrayBuffer());

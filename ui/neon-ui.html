@@ -591,9 +591,10 @@ async function poll(){
   } finally { clearTimeout(to); }
 }
 // Default example list — opened on the miner itself, the dashboard uses its own
-// address automatically. Edit this list (or use the aggregator) to add your miners.
+// address automatically when the page is served from the miner; otherwise edit this
+// list (or use the aggregator) to add more miners.
 const MINERS = [
-  { name: "BG02", ip: "192.168.1.100" }
+  { name: "BG02", ip: ON_DEVICE ? location.host : "192.168.1.100" }
 ];
 async function fetchMiner(m){
   const ctrl = new AbortController(); const to = setTimeout(() => ctrl.abort(), 3500);

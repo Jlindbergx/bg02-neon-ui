@@ -5,6 +5,26 @@ Rör inte samma filer samtidigt utan att koordinera här.
 
 ---
 
+## 2027-01-01 (senare) — Säker live-strypning, per-domän-övervakning, boot-på-rätt-värde (Claude)
+
+Byggt + flashat + verifierat live på BG02 (192.168.0.5).
+
+**Skyddet behåller nu användarens inställning (viktig fix):** förut skrev överhettnings-/överströmsskyddet ner frekvensen till NVS och startade om → användarens val (t.ex. 625) gick förlorat, minern fastnade på 600 efter omstart. Nu:
+- Skyddet **stryper live** (25 MHz i taget via `do_frequency_transition`, ingen omstart) och **rör inte det sparade värdet**. Trösklarna är oförändrade (chip 90 °C / 39 A / VR 95 °C).
+- **Återhämtning:** efter ~60 s lugnt (chip <82 °C, VR <90 °C, <36 A) höjs frekvensen tillbaka mot användarvärdet, ett steg i taget.
+- **HÅRD nödgräns** (nytt skyddsnät): chip >100 °C / VR >100 °C / >45 A i 2 avläsningar → garanterad avstängning av kärnspänning + säkert läge, oberoende av live-strypningen.
+- Verifierat: satte 625 → startade om → **bootade på 625** (inte 600). ✅
+
+**Per-domän strömövervakning (#2):** `/api/system/info` exponerar nu `domainCurrent` (iout0/1/2, A) + `weakDomain` (0=ok, annars 1-3). Firmware flaggar en domän som drar >25 % under snittet ihållande (~19 s) = tidig varning för svag/döende ASIC. Verifierat balanserat: [37,6 · 38,9 · 36,8 A], weakDomain 0.
+
+**Gränssnitt:** "Alla minrar"-listan använder nu sidans serverande adress (`location.host`) on-device i stället för platshållaren 192.168.1.100 — ingen falsk "offline" längre.
+
+Slutläge: 625/1250, ~8 TH/s, shares 0 rejected, overheat 0, stabil.
+
+— Claude
+
+---
+
 ## 2027-01-01 — Allt live: fläkt, frekvens, spänning + fläktstopp-skydd (Claude)
 
 Byggt och **flashat + verifierat live** på BG02 (192.168.0.5) via OTA.

@@ -9,7 +9,7 @@ use — it only swaps the web UI and (optionally) the colour LCD display. The
 mining firmware and its thermal / over-current protection are untouched, and a
 bad flash always recovers via `/recovery`.
 
-![NeonOS dashboard for the BG02](docs/screenshots/dashboard.jpg)
+![NEONXEN OS dashboard for the BG02](docs/screenshots/dashboard.jpg)
 
 ## Quick start
 
@@ -115,9 +115,9 @@ use, test, and — if they choose — release publicly. See the accompanying not
 
 See `docs/HOW-IT-WORKS.md` for the technical details.
 
-## Prebuilt NeonOS firmware (latest)
+## Prebuilt NEONXEN OS firmware (latest)
 
-`firmware/neonos-bg02-live.bin` is the latest ready-to-flash NeonOS build. It
+`firmware/neonos-bg02-live.bin` is the latest ready-to-flash NEONXEN OS build. It
 includes **everything**: the 3-page neon LCD display **and** the newest live
 tuning and safety features.
 

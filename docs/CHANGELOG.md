@@ -5,6 +5,20 @@ Rör inte samma filer samtidigt utan att koordinera här.
 
 ---
 
+## 2027-01-01 (v1.0) — Namnbyte NEONXEN OS, versionssträng, per-domän i UI, spänningsstandard (Claude)
+
+- **Namnbyte:** branding NEONOS → **NEONXEN OS** överallt i gränssnittet (logga, tagline, sidtitel, säkert läge) och i README.
+- **Versionssträng:** firmware rapporterar nu `NEONXEN OS 1.0 <byggdatum>` (via `PROJECT_VER` i CMakeLists, datum sätts automatiskt vid bygge) i stället för git-hashen `c88bb02-dirty`. Så man ser exakt vilken version man flashat. LCD:n visar den som firmware.
+- **Per-domän i dashboarden:** nytt "Domänström"-kort (iout0/1/2), färgar svag domän rött + larm om `weakDomain` > 0.
+- **Spänningsstandard:** rullgardinen märker nu **1200 mV** som "(standard)", inte 1250.
+- **Buggfix:** `auto_fan_hint` saknades i språkfilerna (visades som rå nyckel) — tillagd på EN/SV/ZH.
+
+Obs: firmware-OTA av datum-versionen strular via webbläsaren för den stora .bin-filen (anslutningen dör under omstart). Minern kör `NEONXEN OS 1.0`; datum-bygget finns i repot (`firmware/neonos-bg02-live.bin`) och flashas säkrast med `.bat` (curl).
+
+— Claude
+
+---
+
 ## 2027-01-01 (senare) — Säker live-strypning, per-domän-övervakning, boot-på-rätt-värde (Claude)
 
 Byggt + flashat + verifierat live på BG02 (192.168.0.5).

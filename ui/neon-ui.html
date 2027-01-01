@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NeonOS · BG02</title>
+<title>NEONXEN OS · BG02</title>
 <style>
 :root{color-scheme:dark;--bg:#06040f;--line:#2e1d52;--pink:#ff3fa4;--cyan:#2ff3e0;--purple:#9b5cff;--orange:#ffa14a;--green:#5df2a8;--red:#ff5470;--muted:#a597c4;--bg2:#0d0620;--glow1:#4a1677;--glow2:#0a5560;--glow3:#5a1a3c;--panel-a:#190e33ee;--panel-b:#0d0820ee;--r:20px}
 *{box-sizing:border-box}
@@ -78,8 +78,8 @@ footer{color:var(--muted);font-size:12px;margin-top:22px;text-align:center;lette
 <main>
 <header>
   <div>
-    <div class="logo"><span class="n">NEON</span><span class="o">OS</span></div>
-    <div class="tag" id="tagline">MAGICMINER BG02 // NEON</div>
+    <div class="logo"><span class="n">NEONXEN</span> <span class="o">OS</span></div>
+    <div class="tag" id="tagline">MAGICMINER BG02 // NEONXEN OS</div>
   </div>
   <div class="right">
     <select id="langSel" title="Language"><option value="en">English</option><option value="sv">Svenska</option><option value="zh">中文</option></select>
@@ -177,6 +177,7 @@ footer{color:var(--muted);font-size:12px;margin-top:22px;text-align:center;lette
 
 <section class="grid">
   <div class="card"><div class="label" data-i18n="power">Power</div><div class="val" id="power">—</div><div class="hint" id="vin">—</div></div>
+  <div class="card"><div class="label" data-i18n="domain_current">Domain current</div><div class="val" id="domCur" style="font-size:clamp(22px,3vw,30px)">—</div><div class="hint" id="domCurHint" data-i18n="per_domain">per VRM domain (A)</div></div>
   <div class="card"><div class="label" data-i18n="asic_temp">ASIC temperature</div><div class="val" id="chipT">—</div><div class="meter"><i id="mChip"></i></div><div class="hint" data-i18n="limit70">Limit 70 °C · optimal ~60 °C</div></div>
   <div class="card"><div class="label" data-i18n="vr_temp">VR temperature</div><div class="val" id="vrT">—</div><div class="meter"><i id="mVr"></i></div><div class="hint" data-i18n="limit80">Limit 80 °C · optimal ~60 °C</div></div>
   <div class="card"><div class="label" data-i18n="board_temp">Board temperature</div><div class="val" id="boardT">—</div><div class="hint" id="overheat">—</div></div>
@@ -248,7 +249,7 @@ const L = {
     accepted:"accepted", rejected:"rejected", asic_status:"ASIC status",
     power:"Power", asic_temp:"ASIC temperature", limit70:"Limit 70 °C · optimal ~60 °C",
     vr_temp:"VR temperature", limit80:"Limit 80 °C · optimal ~60 °C", board_temp:"Board temperature", fans:"Fans",
-    mfr_rec:"Manufacturer rec. 600 MHz", perf_mode:"Performance mode", rec_btn:"Rec.",
+    mfr_rec:"Manufacturer rec. 600 MHz", perf_mode:"Performance mode", rec_btn:"Rec.", auto_fan_hint:"(active in automatic mode)",
     safe_modes:"Safe modes · the miner reboots to apply", solo_odds:"Solo odds · time to block",
     lotto_note:"Lottery: every block pays the full reward.",
     all_miners:"All miners · total", th_miner:"Miner", th_temp:"Temp", th_rejected:"Rejected", th_status:"Status",
@@ -288,9 +289,10 @@ const L = {
     vr_crit:"VR temp {0} °C – near throttle limit (95 °C).", vr_warn:"VR temp elevated: {0} °C.",
     rej_crit:"High reject rate: {0} %.", rej_warn:"Elevated reject rate: {0} %.",
     pool_alert:"Running on fallback pool – the primary pool is not responding.", offline_alert:"No contact with the miner ({0}).",
+    domain_current:"Domain current", per_domain:"per VRM domain (A)", weak_domain_hint:"Domain {0} is low!", weak_domain_alert:"Domain {0} draws abnormally low current – possible weak ASIC.",
     notif_crit:"BG02 – critical", notif_warn:"BG02 – warning",
     err_no_response:"No response from <b>{0}</b> ({1}). Check that the computer is on the same network as the miner and that the IP is correct. If Chrome asks for access to <b>devices on the local network</b>, choose <b>Allow</b>. Open the page as a file in Chrome or Edge, not via an https address.",
-    safe_mode:"<b>NeonOS safe mode:</b> {0}. Core voltage is OFF and mining is disabled. Nothing is wrong with your settings – the hardware did not match the BG02 profile. Restore your backup with NeonOS WebFlash."
+    safe_mode:"<b>NEONXEN OS safe mode:</b> {0}. Core voltage is OFF and mining is disabled. Nothing is wrong with your settings – the hardware did not match the BG02 profile. Restore your backup with NEONXEN OS WebFlash."
   },
   sv: {
     mem:"ledigt minne", settings:"Inställningar", settings_sub:"Inställningar (sparas bara i den här webbläsaren)",
@@ -320,7 +322,7 @@ const L = {
     accepted:"godkända", rejected:"avvisade", asic_status:"ASIC-status",
     power:"Effekt", asic_temp:"ASIC-temperatur", limit70:"Gräns 70 °C · optimalt ~60 °C",
     vr_temp:"VR-temperatur", limit80:"Gräns 80 °C · optimalt ~60 °C", board_temp:"Kortets temperatur", fans:"Fläktar",
-    mfr_rec:"Tillverkarens rek. 600 MHz", perf_mode:"Prestandaläge", rec_btn:"Rek.",
+    mfr_rec:"Tillverkarens rek. 600 MHz", perf_mode:"Prestandaläge", rec_btn:"Rek.", auto_fan_hint:"(aktivt i automatiskt läge)",
     safe_modes:"Säkra lägen · minern startar om för att tillämpa", solo_odds:"Solo-odds · tid till block",
     lotto_note:"Lotto: varje block ger hela belöningen.",
     all_miners:"Alla minrar · total", th_miner:"Miner", th_temp:"Temp", th_rejected:"Avvisade", th_status:"Status",
@@ -360,9 +362,10 @@ const L = {
     vr_crit:"VR-temp {0} °C – nära strypgränsen (95 °C).", vr_warn:"VR-temp förhöjd: {0} °C.",
     rej_crit:"Hög avvisning: {0} %.", rej_warn:"Förhöjd avvisning: {0} %.",
     pool_alert:"Kör på reservpool – primära poolen svarar inte.", offline_alert:"Ingen kontakt med minern ({0}).",
+    domain_current:"Domänström", per_domain:"per VRM-domän (A)", weak_domain_hint:"Domän {0} drar lågt!", weak_domain_alert:"Domän {0} drar onormalt lågt – möjlig svag ASIC.",
     notif_crit:"BG02 – kritisk", notif_warn:"BG02 – varning",
     err_no_response:"Får inget svar från <b>{0}</b> ({1}). Kontrollera att datorn är på samma nätverk som minern och att IP-adressen stämmer. Om Chrome frågar om åtkomst till <b>enheter i lokalt nätverk</b> – välj <b>Tillåt</b>. Öppna sidan som fil i Chrome eller Edge, inte via en https-adress.",
-    safe_mode:"<b>NeonOS säkert läge:</b> {0}. Kärnspänningen är AV och mining är avstängd. Ingenting är fel med inställningarna – hårdvaran stämde inte med BG02-profilen. Återställ din backup med NeonOS WebFlash."
+    safe_mode:"<b>NEONXEN OS säkert läge:</b> {0}. Kärnspänningen är AV och mining är avstängd. Ingenting är fel med inställningarna – hårdvaran stämde inte med BG02-profilen. Återställ din backup med NEONXEN OS WebFlash."
   },
   zh: {
     mem:"可用内存", settings:"设置", settings_sub:"设置（仅保存在此浏览器）",
@@ -392,7 +395,7 @@ const L = {
     accepted:"接受", rejected:"拒绝", asic_status:"ASIC 状态",
     power:"功率", asic_temp:"ASIC 温度", limit70:"上限 70 °C · 最佳 ~60 °C",
     vr_temp:"VR 温度", limit80:"上限 80 °C · 最佳 ~60 °C", board_temp:"主板温度", fans:"风扇",
-    mfr_rec:"厂商推荐 600 MHz", perf_mode:"性能模式", rec_btn:"推荐",
+    mfr_rec:"厂商推荐 600 MHz", perf_mode:"性能模式", rec_btn:"推荐", auto_fan_hint:"（自动模式下生效）",
     safe_modes:"安全模式 · 矿机将重启以应用", solo_odds:"独享概率 · 出块时间",
     lotto_note:"抽奖式：每个区块都给全额奖励。",
     all_miners:"所有矿机 · 合计", th_miner:"矿机", th_temp:"温度", th_rejected:"拒绝", th_status:"状态",
@@ -432,9 +435,10 @@ const L = {
     vr_crit:"VR 温度 {0} °C – 接近降频上限（95 °C）。", vr_warn:"VR 温度偏高：{0} °C。",
     rej_crit:"高拒绝率：{0} %。", rej_warn:"拒绝率偏高：{0} %。",
     pool_alert:"正在使用备用矿池 – 主矿池无响应。", offline_alert:"与矿机无连接（{0}）。",
+    domain_current:"域电流", per_domain:"每个 VRM 域 (A)", weak_domain_hint:"域 {0} 偏低！", weak_domain_alert:"域 {0} 电流异常偏低 – 可能是弱 ASIC。",
     notif_crit:"BG02 – 严重", notif_warn:"BG02 – 警告",
     err_no_response:"<b>{0}</b> 无响应（{1}）。请确认电脑与矿机在同一网络且 IP 正确。如果 Chrome 请求访问<b>本地网络设备</b>，请选择<b>允许</b>。请在 Chrome 或 Edge 中以文件方式打开页面，而非通过 https 地址。",
-    safe_mode:"<b>NeonOS 安全模式：</b>{0}。核心电压已关闭且已停止挖矿。你的设置没有问题 – 硬件与 BG02 配置不匹配。请用 NeonOS WebFlash 恢复你的备份。"
+    safe_mode:"<b>NEONXEN OS 安全模式：</b>{0}。核心电压已关闭且已停止挖矿。你的设置没有问题 – 硬件与 BG02 配置不匹配。请用 NEONXEN OS WebFlash 恢复你的备份。"
   }
 };
 let LANG = store.get("lang", "en"); if (!L[LANG]) LANG = "en";
@@ -512,6 +516,13 @@ function render(d){
   setVal("power", pw == null ? "—" : f(pw,1), "W");
   $("vin").textContent = num(d.voltage) != null ? t("input_voltage", f(num(d.voltage)/1000,2)) : "—";
 
+  const dcur = Array.isArray(d.domainCurrent) ? d.domainCurrent : null;
+  if (dcur && dcur.length) {
+    const wk = num(d.weakDomain) ?? 0;
+    $("domCur").innerHTML = dcur.map((v, i) => `<span class="${wk === i + 1 ? "hot" : ""}">${f(num(v) ?? 0, 0)}</span>`).join(" · ");
+    $("domCurHint").innerHTML = wk > 0 ? `<span class="hot">${t("weak_domain_hint", wk)}</span>` : t("per_domain");
+  } else { $("domCur").textContent = "—"; $("domCurHint").textContent = t("per_domain"); }
+
   const ct = num(d.chipTemp) ?? num(d.temp), vt = num(d.vrTemp), bt = num(d.temp);
   const cc = tempClass(ct, 65, 70), vc = tempClass(vt, 75, 80), bc = tempClass(bt, 55, 65);
   setVal("chipT", ct == null ? "—" : f(ct,1), "°C", cc); meter($("mChip"), (ct??0)/80*100, cc);
@@ -534,9 +545,9 @@ function render(d){
   const model = String(d.minerModel || d.boardVersion || d.ASICModel || "");
   isBG02 = /bg0?2|magicminer/i.test(model + " " + (d.hostname || "")) || d.neonosVendorPartition !== undefined;
   if (d.neonosVendorPartition !== undefined)
-    $("tagline").textContent = `MAGICMINER BG02 // NEONOS · boot ${d.neonosBootCount}/${d.neonosBootLimit} · ${d.neonosVendorPartition || "—"} ${d.neonosVendorVersion || ""}`;
+    $("tagline").textContent = `MAGICMINER BG02 // NEONXEN OS · boot ${d.neonosBootCount}/${d.neonosBootLimit} · ${d.neonosVendorPartition || "—"} ${d.neonosVendorVersion || ""}`;
   else
-    $("tagline").textContent = `${(model || "AXEOS").toUpperCase()} // NEONOS`;
+    $("tagline").textContent = `${(model || "AXEOS").toUpperCase()} // NEONXEN OS`;
   { const tc = $("tuneCard"); if (tc) tc.style.display = isBG02 ? "" : "none"; }
   { const mr = document.querySelector("[data-i18n='mfr_rec']"); if (mr) mr.style.visibility = isBG02 ? "" : "hidden"; }
   $("sys").textContent = `${d.wifiStatus ?? ""} · ${t("mem")} ${num(d.freeHeap) != null ? Math.round(num(d.freeHeap)/1024) + " KB" : "—"}${d.allowUpdate === 0 ? " · OTA" : ""}`;
@@ -729,7 +740,7 @@ function buildCoins(){
 }
 function buildSelects(){
   $("freqSel").innerHTML = FREQS.map(v => `<option value="${v}">${v} MHz${v===600?t("opt_stable"):""}</option>`).join("") + `<option value="custom">${t("custom_val")}</option>`;
-  $("voltSel").innerHTML = VOLTS.map(v => `<option value="${v}">${v} mV${v===1250?t("opt_default"):""}</option>`).join("") + `<option value="custom">${t("custom_val")}</option>`;
+  $("voltSel").innerHTML = VOLTS.map(v => `<option value="${v}">${v} mV${v===1200?t("opt_default"):""}</option>`).join("") + `<option value="custom">${t("custom_val")}</option>`;
   { const tt=$("temptarget"); if(tt) tt.oninput=()=>{ const o=$("temptargetVal"); if(o) o.textContent = tt.value+" °C"; };
     const mf=$("minfanspeed"); if(mf) mf.oninput=()=>{ const o=$("minfanspeedVal"); if(o) o.textContent = mf.value+" %"; }; }
   $("freqSel").onchange = () => { $("freqCustom").style.display = $("freqSel").value === "custom" ? "" : "none"; };
@@ -878,6 +889,8 @@ function checkAlerts(d){
   if (rr >= 5) a.push({ sev:"crit", key:"rej", msg: t("rej_crit", f(rr,1)) });
   else if (rr >= 2) a.push({ sev:"warn", key:"rej", msg: t("rej_warn", f(rr,1)) });
   if (d.isUsingFallbackStratum) a.push({ sev:"warn", key:"pool", msg: t("pool_alert") });
+  const wk = num(d.weakDomain) ?? 0;
+  if (wk > 0) a.push({ sev:"warn", key:"weakdom", msg: t("weak_domain_alert", wk) });
   setAlerts(a);
 }
 

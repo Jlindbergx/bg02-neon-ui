@@ -20,8 +20,9 @@ bad flash always recovers via `/recovery`.
 3. Wait ~15 s, then open `http://<miner-ip>` in a browser — the neon dashboard is live.
 
 Pick your language (English / Svenska / 中文) and theme in the top-right. Want the
-neon **LCD display** too? Flash `firmware/neonos-bg02-3page.bin` the same way with
-`tools\flash-firmware.bat`. See the sections below for details.
+neon **LCD display** and the latest live tuning features too? Flash
+`firmware/neonos-bg02-live.bin` the same way with `tools\flash-firmware.bat`. See
+the sections below for details.
 
 ## What's included
 
@@ -49,8 +50,10 @@ docs/HOW-IT-WORKS.md   Technical reference (endpoints, OTA unlock, SPIFFS params
 - **Solo-odds** — estimated average time to a block from the live hashrate and
   the current network difficulty (fetched live when the browser has internet).
 - Settings panel (served from the miner, saves directly to it):
-  - **Frequency** and **core voltage** as presets + custom value
-  - **Automatic fan** / manual fan %
+  - **Frequency** and **core voltage** as presets + custom value — **applied live,
+    no reboot** (with the `neonos-bg02-live` firmware)
+  - **Automatic fan** / manual fan %, plus an adjustable **target temperature** and
+    **minimum fan %** for the auto curve
   - **Pool** with a **coin picker** (verified SHA-256 pools: Public Pool,
     Solo CKPool, Braiins, Kryptex) that fills in URL + port
   - **Wi-Fi**
@@ -112,24 +115,36 @@ use, test, and — if they choose — release publicly. See the accompanying not
 
 See `docs/HOW-IT-WORKS.md` for the technical details.
 
-## Prebuilt neon LCD firmware (3 pages)
+## Prebuilt NeonOS firmware (latest)
 
-`firmware/neonos-bg02-3page.bin` is a ready-to-flash build of the BG02's
-on-device colour LCD, restyled as a 3-page neon display with live data:
+`firmware/neonos-bg02-live.bin` is the latest ready-to-flash NeonOS build. It
+includes **everything**: the 3-page neon LCD display **and** the newest live
+tuning and safety features.
+
+**On-device colour LCD, restyled as a 3-page neon display:**
 
 1. **STATS** – hashrate, temp, power, fan, voltage  (`docs/screenshots/lcd-page1.jpg`)
 2. **SYSTEMINFO** – uptime, pool, accepted, difficulty, rejects, shares/min  (`docs/screenshots/lcd-page2.jpg`)
 3. **KURS** – live BTC/USD price, current draw, firmware, chip temp  (`docs/screenshots/lcd-page3.jpg`)
+
+**New in this build:**
+
+- **Live frequency & core voltage** — changes apply instantly, **no reboot** (safe range 500–650 MHz / 1150–1300 mV).
+- **Adjustable auto-fan** — set a **target temperature** and a **minimum fan %**; the automatic curve follows them.
+- **Fan-stall protection** — if the fan is commanded but reads 0 RPM (dead bearing), the miner drops to a safe state before the chips overheat.
+- On-device **temperature history** endpoint (`/api/system/temphistory`).
 
 The source screen artwork (320×170) is in `firmware/screens/`.
 
 Flash it the same way as any app image:
 
 ```
-Windows:       tools\flash-firmware.bat 192.168.0.5 firmware\neonos-bg02-3page.bin
-macOS / Linux: ./tools/flash-firmware.sh 192.168.0.5 firmware/neonos-bg02-3page.bin
+Windows:       tools\flash-firmware.bat 192.168.0.5 firmware\neonos-bg02-live.bin
+macOS / Linux: ./tools/flash-firmware.sh 192.168.0.5 firmware/neonos-bg02-live.bin
 ```
 
 It flashes to the inactive OTA slot and reboots; the `factory` partition is
 left untouched, so a bad flash always recovers via `/recovery`. Mining
-behaviour, tuning and the over-temp / over-current protection are unchanged.
+behaviour and the over-temp / over-current protection are unchanged. (The older
+`firmware/neonos-bg02-3page.bin` — LCD only, without the new tuning features — is
+kept for reference.)

@@ -5,6 +5,18 @@ Rör inte samma filer samtidigt utan att koordinera här.
 
 ---
 
+## 2027-01-01 — Publikt frekvenstak tillbaka på säkra 650 MHz (Claude)
+
+- Den publika `firmware/neonos-bg02-live.bin` är **ombyggd med taket 650 MHz** igen (säkert för alla nedladdare). Alla andra förbättringar är kvar: BLOCK FOUND, riktig block-detektering, hashrate-sidan borttagen, utjämnad hashrate-visning.
+- 700-taks-versionen (se posten nedan) körs **bara på ägarens egen miner** (675 MHz), under soak-test. Den publika nedladdningen får alltså inte det höjda taket.
+- Vid framtida ombygge för ägarens miner måste taket höjas igen i `power_management_task.c` innan 675 MHz kan sättas.
+
+Fil: `firmware/neonos-bg02-live.bin` (åter 650-tak).
+
+— Claude
+
+---
+
 ## 2027-01-01 — Höjt frekvenstak 650→700 MHz + prestandatrim (675 MHz ≈ 8 TH/s), soak-test pågår (Claude)
 
 - **Frekvenstaket höjt 650 → 700 MHz** i `power_management_task.c` (både live-clampen och återställnings-clampen). Syfte: kunna köra stadiga ~8 TH/s. Skyddet i övrigt **oförändrat** (mjuk live-strypning vid hög ström/temp, hård nödgräns, fläktstyrning).

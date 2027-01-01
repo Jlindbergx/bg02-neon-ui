@@ -13,7 +13,7 @@ Rör inte samma filer samtidigt utan att koordinera här.
 - **Spänningsstandard:** rullgardinen märker nu **1200 mV** som "(standard)", inte 1250.
 - **Buggfix:** `auto_fan_hint` saknades i språkfilerna (visades som rå nyckel) — tillagd på EN/SV/ZH.
 
-Obs: firmware-OTA av datum-versionen strular via webbläsaren för den stora .bin-filen (anslutningen dör under omstart). Minern kör `NEONXEN OS 1.0`; datum-bygget finns i repot (`firmware/neonos-bg02-live.bin`) och flashas säkrast med `.bat` (curl).
+Obs om flashning: webbläsar-OTA av den stora firmware-.bin:en lyckas bara när minern fått lugna sig helt (anslutningen dör annars under omstarten mitt i uppladdningen). Verifierat: `NEONXEN OS 1.0 2027-01-01` är flashat och kör på minern (625/1250, ~7,8 TH/s). För andra miners: flasha med `.bat` (curl) — mest pålitligt för stora filer.
 
 — Claude
 

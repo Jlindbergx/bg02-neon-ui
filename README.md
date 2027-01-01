@@ -11,6 +11,10 @@ bad flash always recovers via `/recovery`.
 
 ![NEONXEN OS dashboard for the BG02](docs/screenshots/dashboard.jpg)
 
+**Demo video (53 s):** [docs/demo/neonxen-os-1.0-demo.mp4](docs/demo/neonxen-os-1.0-demo.mp4). First page, settings page and our own pool. All miner values are demo data.
+
+![Settings page](docs/screenshots/settings.jpg)
+
 ## Quick start
 
 1. **Download** this repo (green **Code** button → **Download ZIP**) and unzip it.

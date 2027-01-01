@@ -5,6 +5,19 @@ Rör inte samma filer samtidigt utan att koordinera här.
 
 ---
 
+## 2027-01-01 — Höjt frekvenstak 650→700 MHz + prestandatrim (675 MHz ≈ 8 TH/s), soak-test pågår (Claude)
+
+- **Frekvenstaket höjt 650 → 700 MHz** i `power_management_task.c` (både live-clampen och återställnings-clampen). Syfte: kunna köra stadiga ~8 TH/s. Skyddet i övrigt **oförändrat** (mjuk live-strypning vid hög ström/temp, hård nödgräns, fläktstyrning).
+- **Ägarens miner trimmad till 675 MHz / 1230 mV** — detta är en **NVS-körinställning, inte bakad i binären**. Utfall live: ~8 TH/s, chip ~61°C, VR ~68°C, domänström ~38 A (stryp ~39 A), 0 avvisade. Spänningen finjusterad 1250→1230 mV för bättre effektivitet (~151–157 W).
+- **Pågår: 6-timmars soak-test** av 675 MHz (start ~14:50, schemalagd slutrapport ~21:00 via D1-loggen). Godkänt-krav: stabilt ~8 TH/s (golv 7), inga oväntade omstarter, 0 avvisade, aldrig overheat, 675 MHz hållen hela tiden.
+- **OBS för nedladdare:** 700 MHz är en övre **gräns**, inte en standard. Frekvens och spänning är NVS-inställningar som var och en sätter själv — trimma konservativt; skyddet stryper automatiskt vid för hög ström/temp.
+
+Filer: `main/tasks/power_management_task.c`. `firmware/neonos-bg02-live.bin` uppdaterad.
+
+— Claude
+
+---
+
 ## 2027-01-01 — BLOCK FOUND-firande + riktig block-detektering, hashrate-sidan borttagen, stabilare hashrate-visning (Claude)
 
 - **BLOCK FOUND-sida (LCD):** neon-firande sida — svart bakgrund, fyra diagonala orange strålar till hörnen (inget kryss genom texten), "BLOCK" i guld + "FOUND!" i rosa (font 40), "+ 3.125 BTC" i grönt, fot "pool.neonxen.org · neon2". Verifierad på minern.
